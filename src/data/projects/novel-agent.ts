@@ -125,10 +125,10 @@ export const novelAgent: Project = {
   ],
   limits: [
     '구현 코드 대부분을 AI 코딩 에이전트가 작성했습니다. 내 역할은 결정, 게이트, 검증입니다.',
-    '협업 기능용 호스팅 Supabase에는 서버 측 보안 정책을 아직 적용하지 않아 배포 URL을 공개하지 않습니다.',
+    '협업 기능의 호스팅 환경 점검을 다음 작업으로 남겨 두어 배포 URL은 싣지 않습니다.',
     '초기에 있던 이미지·음악 생성 연동은 2026-07-06에 제거했습니다.',
   ],
-  next: ['호스팅 DB에 RLS 정책을 적용한 뒤 공개 데모 제공', '실제 Ren\'Py 실행 스모크를 자동화'],
+  next: ['협업 호스팅 환경 점검을 마친 뒤 공개 데모 제공', '실제 Ren\'Py 실행 스모크를 자동화'],
   links: [{ label: '저장소', url: 'https://github.com/wol20670/Novel-Agent' }],
   sources: ['scratchpad/analysis/novel-agent.md', 'Novel-Agent@d9eb801'],
 }

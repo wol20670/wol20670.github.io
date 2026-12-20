@@ -1,6 +1,6 @@
 import type { Project } from '../types'
 
-// 저장소에 실제 학생 정보가 커밋돼 있어 정리 전까지 저장소·서비스 링크를 싣지 않는다.
+// 저장소는 비공개이고 서비스는 실사용 중이라 저장소·서비스 링크를 싣지 않는다.
 export const newAcademy: Project = {
   slug: 'new-academy',
   name: 'New-Academy',
@@ -25,7 +25,7 @@ export const newAcademy: Project = {
     'Free 티어 일시정지를 keepalive 이중화로 방지: 40회 실행 모두 성공 (07.28 ~ 12.10)',
   ],
   keyFigure: { value: '40 / 40', label: 'keepalive 워크플로 성공 (2026.07.28 ~ 12.10)' },
-  // 강사에게 받은 실사용 캡처(my-academy-xi.vercel.app, 리메이크 전 Firebase 버전). 학생 이름·학교·아이디·선생님 이메일은 회색으로 가림
+  // 강사에게 받은 실사용 캡처(리메이크 전 Firebase 버전). 학생 이름·학교·아이디·선생님 이메일은 회색으로 가림
   shots: [
     { src: 'img/new-academy-v1-analysis.jpg', alt: '선생님 화면. 왼쪽 학생 목록, 오른쪽에 선택한 학생의 과목별 성적 막대 그래프가 있다. 학생 이름, 학교, 아이디, 선생님 이메일은 회색으로 가려져 있다.', caption: '리메이크 전 Firebase 버전의 실사용 화면(2026년 3~5월 기록): 학생별 성적 분석. 점수는 실제 기록이고, 이름·학교·아이디·이메일만 가렸습니다.', kind: 'masked', badge: '리메이크 전 버전 · 실사용 데이터 · 이름·학교 가림' },
     { src: 'img/new-academy-v1-records.jpg', alt: '학업 기록 목록. 날짜, 과목, 점수, 코멘트가 카드로 이어진다. 왼쪽 학생 목록의 이름과 학교는 가려져 있다.', caption: '같은 버전의 학업 기록 화면. 2026년 7월 Supabase로 전면 리메이크하면서 이 데이터를 이관 스크립트로 옮겼습니다.', kind: 'masked', badge: '리메이크 전 버전 · 실사용 데이터 · 이름·학교 가림' },
@@ -60,7 +60,7 @@ export const newAcademy: Project = {
         '운영 DB에 적용된 정책·컬럼·트리거를 조회로 확인한 뒤, 테스트 계정 세션과 anon 키로 공개 API에 직접 공격 요청을 보냈습니다. 화면 검증을 거치지 않는 공격자와 같은 조건입니다. 학생의 role 변경은 0행, 선생님 가입과 role 없는 가입은 실패(생긴 계정 0개), 검사완료·피드백을 넣은 제출은 submitted와 null로 저장, 만료 코드는 검증 false와 가입 실패였습니다. 대조군으로 만료 전 6자리 코드는 true였습니다. 로컬 dev 서버(운영 DB)와 Playwright로 학생 등록, 코드 재발급, 소문자 코드 가입, 과제 제출 흐름도 확인했고, typecheck와 lint가 통과했습니다. 테스트 데이터를 지운 뒤 테이블별 행 수가 시작 전 기준선과 같았습니다.',
       result: '공격 시나리오 6건이 모두 막혔고 대조군 1건은 정상 동작했습니다. RLS 정책은 22개에서 21개(public 13 · storage 8)가 됐습니다. 기존 실사용 데이터는 건드리지 않았습니다.',
       tradeoffs:
-        '초대 코드 검증 함수는 가입 전 화면에서 써야 해서 anon에 열려 있고 시도 제한이 없습니다. 무차별 대입은 코드 길이와 7일 만료에 기댑니다. RLS 자동 테스트가 없어 회귀를 사람이 확인해야 합니다. 화면 흐름은 로컬 dev 서버에서 확인했고, 배포된 사이트는 배포 성공만 확인했습니다.',
+        '초대 코드 검증 경로의 시도 제한은 다음 작업으로 남겨 두었습니다. RLS 자동 테스트가 없어 회귀를 사람이 확인해야 합니다. 화면 흐름은 로컬 dev 서버에서 확인했고, 배포된 사이트는 배포 성공만 확인했습니다.',
       evidence: [],
     },
     {
@@ -87,7 +87,7 @@ export const newAcademy: Project = {
       implementation: 'migration-003에서 판정 함수와 누락된 삭제 정책을 추가했습니다. 다시 제출하면 같은 키로 upsert되므로 고아 파일이 생기지 않습니다.',
       verification: '실계정으로 한글 파일명 업로드, 양방향 다운로드, 삭제 정리를 다시 확인했습니다(수동).',
       result: '파일 공유 기능이 복구됐습니다.',
-      tradeoffs: 'SECURITY DEFINER는 RLS를 우회하므로 함수 로직 자체가 보안 경계가 됩니다. 판정 범위를 더 좁혀야 합니다.',
+      tradeoffs: 'SECURITY DEFINER 함수는 RLS를 우회하므로 함수 로직 자체가 보안 경계가 됩니다. 판정 함수의 접근 범위 재점검은 다음 작업으로 남겨 두었습니다.',
       evidence: [],
     },
     {
@@ -112,7 +112,7 @@ export const newAcademy: Project = {
     { item: '접근 제어 보강', state: 'partial', note: '운영 DB 공격 시나리오 6건 차단 · 대조군 1건 정상 (2026-12-14 자체 검증 기록, 저장소 밖)' },
   ],
   limits: ['자동 테스트가 없습니다.', '백업이 수동이고 복원 리허설을 하지 않았습니다.', '구현 코드는 AI 코딩 에이전트가 작성했습니다.'],
-  next: ['이번 공격 시나리오를 RLS 자동 테스트(pgTAP 등)로 고정', '백업 자동화와 복원 리허설'],
+  next: ['초대 코드 검증 경로에 시도 제한 추가', '이번 공격 시나리오를 RLS 자동 테스트(pgTAP 등)로 고정', '백업 자동화와 복원 리허설'],
   links: [],
   sources: ['scratchpad/analysis/new-academy.md', 'New-Academy@dce1e54'],
 }
