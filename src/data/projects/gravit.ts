@@ -151,6 +151,8 @@ export const gravit: Project = {
     { label: '개발 저장소', url: 'https://github.com/SamdoRyu/GRAVIT' },
     { label: '기획·설계 문서', url: 'https://github.com/SamdoRyu/docs-for-PJ-review' },
     { label: '소개 사이트 저장소', url: 'https://github.com/SamdoRyu/gravit-showcase' },
+    { label: '개인 발표 자료 (PDF)', url: 'https://drive.google.com/file/d/1vArfd0Sq-gXJm1w53cJGeE2-BqWr3wLi/view?usp=sharing' },
+    { label: '팀 발표 자료 (PDF)', url: 'https://drive.google.com/file/d/1A6P4WZLk0UheDG1dzMKz_Z-SSaVs64AI/view?usp=sharing' },
   ],
   sources: ['scratchpad/analysis/gravit.md', 'GRAVIT@499289b', 'docs@0adf77c', 'showcase@239c21f'],
 }

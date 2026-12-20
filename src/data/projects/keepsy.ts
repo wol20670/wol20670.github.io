@@ -179,6 +179,8 @@ export const keepsy: Project = {
     { label: '개발 저장소', url: 'https://github.com/tuktak-lab/Keepsy' },
     { label: '기획·설계 문서', url: 'https://github.com/tuktak-lab/docs' },
     { label: '소개 사이트', url: 'https://tuktak-lab.github.io/Keepsy-Showcase/' },
+    { label: '개인 발표 자료 (PDF)', url: 'https://drive.google.com/file/d/1aKk8-GInp7bsPNTvKaiwIv0fqzalFXM8/view?usp=sharing' },
+    { label: '팀 발표 자료 (PDF)', url: 'https://drive.google.com/file/d/1-cyMDIPvlL8xTMj2YeCCZgEuo2fp_81D/view?usp=sharing' },
   ],
   sources: ['scratchpad/analysis/keepsy.md', 'Keepsy@b1a3d90', 'Keepsy PR #691 · #692 · #693 (2026-12-14)', 'docs@0177a88', 'Showcase@1127b5d'],
 }
