@@ -5,6 +5,7 @@ const B = 'https://github.com/wol20670/Novel-Agent/blob/d9eb80151524f754947f5e44
 export const novelAgent: Project = {
   slug: 'novel-agent',
   name: 'Novel-Agent',
+  nameKo: 'Ren\'Py 비주얼노벨 제작 보조 웹앱',
   tagline: '대본을 넣으면 장면을 분석하고, 미리보기로 검수한 뒤 실행 가능한 Ren\'Py 프로젝트로 내보내는 비주얼노벨 제작 도구',
   category: 'personal',
   period: '2026.06.09 ~ 10.05 (커밋 기준)',

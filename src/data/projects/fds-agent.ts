@@ -6,7 +6,7 @@ const OLD = 'https://github.com/wol20670/Fintech-FDS-Agent/blob/048edc608ef95a7a
 export const fdsAgent: Project = {
   slug: 'fds-agent',
   name: 'Fintech FDS-Agent',
-  nameKo: '사기 탐지 · 대응 에이전트',
+  nameKo: '거래 사기 탐지 · 심사 API',
   tagline: '거래 사기 위험 점수를 실시간 API로 계산하고, 위험 등급별 대응과 SHAP 설명을 함께 돌려주는 캡스톤 프로젝트',
   category: 'capstone',
   period: '2026.04 ~ 06 · 2026.12 재검증',

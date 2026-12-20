@@ -5,7 +5,7 @@ const PR = (n: number) => `https://github.com/SamdoRyu/GRAVIT/pull/${n}`
 export const gravit: Project = {
   slug: 'gravit',
   name: 'GRAVIT',
-  nameKo: '그래빗',
+  nameKo: '3D 팀 프로젝트 학습 서비스',
   tagline: '팀의 GitHub 이슈·PR과 회의·도움 요청을 3D 우주정거장 사무실로 보여 주는 팀 프로젝트 학습 서비스',
   category: 'team',
   period: '2026.10.27 ~ 11.12 (기획 포함, 구현 약 10일)',

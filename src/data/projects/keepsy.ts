@@ -7,6 +7,7 @@ const D = 'https://github.com/tuktak-lab/docs/blob/0177a888a9f6381ab0aec75e261c3
 export const keepsy: Project = {
   slug: 'keepsy',
   name: 'Keepsy',
+  nameKo: '고객의 취향 · 사진 · 메모를 잘 간직하는 뷰티샵 CRM',
   tagline: '뷰티샵의 고객 기록, 재방문 기간 예측, 캠페인과 성과 추적을 하나로 묶은 CRM',
   category: 'team',
   period: '2026.11.19 ~ 12.03 (기획 포함, 구현 11일) · 12.14 결제 정합성 보완',
