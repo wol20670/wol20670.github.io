@@ -81,7 +81,7 @@ export function Gallery({ shots }: { shots: Shot[] }) {
           ))}
         </div>
       )}
-      <dialog ref={dlg} className="lightbox" aria-label="화면 확대 보기" onClick={(e) => { if (e.target === dlg.current) dlg.current.close() }} onKeyDown={keys}>
+      <dialog ref={dlg} className="lightbox" aria-label="화면 확대 보기" onClick={(e) => { if (e.target === dlg.current) dlg.current.close() }}>
         <img src={s.src} alt={s.alt} />
         <p className="lb-cap">{s.caption}</p>
         <div className="lb-nav">
