@@ -142,5 +142,5 @@ export const fdsAgent: Project = {
     '테스트를 CI에서 릴리스 모델과 함께 실행',
   ],
   links: [{ label: '저장소', url: 'https://github.com/wol20670/Fintech-FDS-Agent' }],
-  sources: ['scratchpad/analysis/fds-agent.md', 'FDS@9c1928a', 'FDS@94dbcf9'],
+  sources: ['scratchpad/analysis/fds-agent.md', 'FDS@9c1928a', 'FDS@94dbcf9', 'FDS@44a8380'],
 }
