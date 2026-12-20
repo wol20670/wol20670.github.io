@@ -105,7 +105,7 @@ export const fdsAgent: Project = {
       implementation:
         '서빙은 전문을 PaySim 원본 열로 옮긴 뒤 학습과 같은 build_features를 부릅니다. 모델 로더는 GitHub Release에서 파일을 받아 manifest의 SHA-256과 대조하고, 다르면 규칙 기반으로 전환합니다.',
       verification:
-        '골든 테스트가 같은 입력에서 학습 경로와 API 경로의 피처 벡터, 그리고 API 점수와 학습 경로 점수가 같은지 확인합니다. 변조된 모델 파일을 거부하는 테스트도 있습니다(18개 통과). 지연 시간은 1,000건 순차 요청에서 서버 처리 p95 9.8ms, 전 구간 p95 14.2ms였습니다(로컬 Docker, 컨테이너 디스크).',
+        '골든 테스트가 같은 입력에서 학습 경로와 API 경로의 피처 벡터, 그리고 API 점수와 학습 경로 점수가 같은지 확인합니다. 변조된 모델 파일을 거부하는 테스트도 있습니다(골든 18개 통과). 지연 시간은 같은 컨테이너 안에서 1,000건을 순차 요청해 쟀습니다(워밍업 50건 제외, 컨테이너 디스크). 모델 심사 구간(processing_time_ms: 피처·추론·SHAP·등급 판단) p95 9.8ms, HTTP 왕복 p95 14.2ms입니다. 대시보드의 API 왕복 시간은 Windows 호스트에서 Docker로 보낸 요청이라 이 수치와 측정 조건이 다릅니다.',
       result: 'test 지표가 API와 같은 피처로 계산되고, 모델 파일이 바뀌면 서빙이 알아챕니다.',
       tradeoffs:
         'hour는 학습에서 step % 24, 서빙에서 서버 시각이라 의미가 정확히 같지 않습니다(XGBoost gain 기여 0.5%). 메타 점수가 약 0.836에서 포화해 ML 모드에서는 CRITICAL(동결)이 나오지 않습니다. 잔액 초과 규칙은 잔액 부족 거절을 사기 차단과 같은 HIGH로 다룹니다.',
@@ -119,12 +119,12 @@ export const fdsAgent: Project = {
     },
   ],
   checks: [
-    { item: '엔드투엔드 동작', state: 'verified', note: '테스트 21개 통과 (골든 18 · 회귀 3, 릴리스 모델로 Docker에서 실행, 2026-12-20)' },
+    { item: '엔드투엔드 동작', state: 'verified', note: '백엔드 테스트 22개 통과 (골든 18 · 회귀 3 · 이력 조회 1, 릴리스 모델로 Docker에서 실행) · 대시보드 표시 규칙 테스트 47개 통과 (2026-12-20)' },
     { item: '분할·리샘플링 순서', state: 'verified', note: '시간 분할 뒤 train에만 적용, test는 실제 비율 유지' },
     { item: '성능 수치', state: 'verified', note: 'ml/results/metrics.json · MODEL_CARD (시드 3개). PaySim 시뮬레이션 데이터 기준' },
     { item: '학습-서빙 피처 일치', state: 'verified', note: '공용 features.py, 골든 테스트' },
     { item: '모델 파일 무결성', state: 'verified', note: 'manifest SHA-256 대조, 변조 거부 테스트' },
-    { item: '응답 지연 시간', state: 'partial', note: '로컬 Docker 1대 · 순차 요청 · 네트워크 지연 미포함' },
+    { item: '응답 지연 시간', state: 'partial', note: '로컬 Docker 1대 · 같은 컨테이너 안 순차 요청 · 네트워크 지연 미포함' },
     { item: '자동 대응', state: 'open', note: '대응은 라벨 반환까지만 하고 계좌 상태를 바꾸지 않음. ML 모드에서 CRITICAL 미발생' },
   ],
   limits: [
