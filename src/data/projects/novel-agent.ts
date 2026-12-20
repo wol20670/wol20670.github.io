@@ -120,15 +120,16 @@ export const novelAgent: Project = {
   checks: [
     { item: 'CI (GitHub Actions)', state: 'verified', note: '조회 범위 26회 모두 성공' },
     { item: '테스트 규모', state: 'verified', note: 'main d9eb801 GitHub Actions: 테스트 파일 70개, 1,181개 통과' },
+    { item: '협업 서버 접근 제어', state: 'verified', note: '초대 계정 전용 정책 · 버킷 비공개 hosted 적용, 비로그인 접근 거부 확인 (PHASES.md S1-D1, 2026-12-20)' },
     { item: 'Ren\'Py SDK lint 0', state: 'partial', note: '로컬 수동 실행 기록' },
     { item: '실사용 · 게임 제작', state: 'partial', note: '지인이 이 도구로 만든 Ren\'Py 게임 「카페테리아」 1.0 PC 빌드 확인 (README에 "Novel-Agent 자동 생성", 장면 60개). 외부 출시 여부는 미확인' },
   ],
   limits: [
     '구현 코드 대부분을 AI 코딩 에이전트가 작성했습니다. 내 역할은 결정, 게이트, 검증입니다.',
-    '협업 기능의 호스팅 환경 점검을 다음 작업으로 남겨 두어 배포 URL은 싣지 않습니다.',
+    '협업 데이터는 초대 계정끼리 방 구분 없이 접근합니다. 방 단위 권한과 접속자 표시 보호는 다음 단계로 남겨 두었습니다. 배포본은 지인 작업용이라 URL은 싣지 않습니다.',
     '초기에 있던 이미지·음악 생성 연동은 2026-07-06에 제거했습니다.',
   ],
-  next: ['협업 호스팅 환경 점검을 마친 뒤 공개 데모 제공', '실제 Ren\'Py 실행 스모크를 자동화'],
+  next: ['협업의 방 단위 권한과 접속자 표시 보호(S1-D2)', '계정 비밀번호 재설정 화면', '실제 Ren\'Py 실행 스모크를 자동화'],
   links: [{ label: '저장소', url: 'https://github.com/wol20670/Novel-Agent' }],
-  sources: ['scratchpad/analysis/novel-agent.md', 'Novel-Agent@d9eb801'],
+  sources: ['scratchpad/analysis/novel-agent.md', 'Novel-Agent@d9eb801', 'Novel-Agent@3ebc4ae'],
 }
