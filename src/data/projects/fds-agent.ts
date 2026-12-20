@@ -7,7 +7,7 @@ export const fdsAgent: Project = {
   slug: 'fds-agent',
   name: 'Fintech FDS-Agent',
   nameKo: '거래 사기 탐지 · 심사 API',
-  tagline: '거래 사기 위험 점수를 실시간 API로 계산하고, 위험 등급별 대응과 SHAP 설명을 함께 돌려주는 캡스톤 프로젝트',
+  tagline: '거래의 사기 위험을 실시간으로 평가하고, 위험 등급별 권고 조치와 SHAP 판단 근거를 함께 돌려주는 이상 거래 탐지 시스템',
   category: 'capstone',
   period: '2026.04 ~ 06 · 2026.12 재검증',
   team: '1인 개발 · 지도교수 자문',
@@ -18,7 +18,7 @@ export const fdsAgent: Project = {
   tint: '#c4553f',
   stack: ['Python', 'XGBoost', 'LightGBM', 'scikit-learn', 'imbalanced-learn', 'FastAPI', 'SHAP', 'Streamlit', 'SQLite', 'Docker'],
   summary:
-    'PaySim 합성 거래 데이터 636만 건으로 XGBoost·LightGBM 스태킹 모델을 학습해 FastAPI 심사 API에 올렸습니다. 점수를 등급과 대응 라벨로 바꾸고 SHAP 기여도와 함께 반환합니다. 2026년 12월 재점검에서 평가 누수와 학습-서빙 피처 불일치를 찾아, 시간 분할로 다시 학습하고 피처 계산을 한 모듈로 합쳤습니다.',
+    'PaySim 합성 거래 데이터 636만 건으로 XGBoost·LightGBM 스태킹 모델을 학습해 FastAPI 심사 API에 올렸습니다. 점수를 등급과 권고 조치 라벨로 바꾸고 SHAP 기여도와 함께 반환합니다. 2026년 12월 재점검에서 평가 누수와 학습-서빙 피처 불일치를 찾아, 시간 분할로 다시 학습하고 피처 계산을 한 모듈로 합쳤습니다.',
   problem: '정상 거래가 99.87%인 극단적 불균형 데이터에서 사기를 놓치지 않으면서, 판단 근거를 사람이 확인할 수 있는 형태로 함께 내야 했습니다.',
   highlights: [
     '평가 누수(test로 메타모델 학습)를 찾아 시간 분할·val 기반 스태킹으로 재학습: 시간 분할 test Recall 99.53%, Precision 100% (시드 3개 평균)',
@@ -29,15 +29,15 @@ export const fdsAgent: Project = {
   shots: [
     {
       src: 'img/fds-high.jpg',
-      alt: '1,500만 원 전액 이체 심사 화면. 위험 점수 0.8353과 차단 권고, XGBoost SHAP 기여도 6개가 보인다.',
+      alt: '1,500만 원 전액 이체 심사 화면. 거래 차단 권고와 모델 점수 0.8353, 심사 사유, XGBoost SHAP 기여도 6개가 보인다.',
       caption: '잔액 1,500만 원을 전액 이체하자 모델 점수가 차단 기준을 넘었습니다. XGBoost에서 위험 점수를 가장 많이 높인 항목은 거래 후 예상 잔액이었습니다.',
       kind: 'real',
       badge: '실행 화면 · 모의 거래',
     },
     {
       src: 'img/fds-rule.jpg',
-      alt: '잔액 87만 원인 계좌에서 200만 원 이체를 시도한 결과. 모델 점수는 0.0001이고 최종 등급은 HIGH다.',
-      caption: '모델 점수는 0.0001이었지만 이체 금액이 잔액을 초과해 차단을 권고했습니다. 규칙이 적용돼도 원래 점수는 그대로 표시합니다.',
+      alt: '잔액 87만 원인 계좌에서 200만 원 이체를 시도한 결과. 입력란에 잔액 초과 경고가 있고, 모델 점수는 0.0001이지만 잔액 초과 규칙 적용으로 거래 차단을 권고한다.',
+      caption: '모델 점수는 0.0001이었지만 이체 금액이 잔액을 넘어 규칙으로 차단을 권고했습니다. 점수는 바꾸지 않고, 규칙이 적용됐다는 사실을 결과 아래에 따로 표시합니다.',
       kind: 'real',
       badge: '실행 화면 · 모의 거래',
     },
@@ -53,7 +53,7 @@ export const fdsAgent: Project = {
     lanes: [
       { label: '오프라인 학습 (ml/train.py)', nodes: ['PaySim 636만 행 · SHA-256 고정', 'step 기준 시간 분할 70/15/15', 'train만 Under + SMOTE', 'XGBoost(GPU) · LightGBM', 'LR 메타모델 ← val 예측'] },
       { label: '서빙 (FastAPI)', nodes: ['Release에서 모델 받기 · SHA-256 검증', '공용 features.py', '점수 → 등급 → 대응 라벨', '잔액 초과 출금 규칙 차단', 'SHAP (XGBoost 기준)', '규칙 기반 폴백'] },
-      { label: '확인', nodes: ['골든 테스트 18개', 'Streamlit 대시보드', 'SQLite 원장 · 감사 로그'] },
+      { label: '확인', nodes: ['골든 테스트 18개 · 회귀 테스트 3개', 'Streamlit 대시보드', 'SQLite 원장 · 감사 로그'] },
     ],
     edges: ['manifest.json · .pkl', 'REST'],
     caption: '2026년 12월 재검증(v3) 뒤 구조입니다. 메타모델은 val 예측으로 학습하고, 학습과 서빙이 같은 피처 함수를 씁니다.',
@@ -64,6 +64,7 @@ export const fdsAgent: Project = {
       'FastAPI 심사 API, 모델 로더, 위험 등급·대응 매핑, SHAP 응답',
       'Streamlit 대시보드와 SQLite 감사 로그',
       '2026.12 재검증: 학습 스크립트, 공용 피처 모듈과 골든 테스트, 모델 SHA-256 검증, 지연 시간 벤치마크, Docker 재현 환경 (PR #1)',
+      '2026.12 대시보드 정리: 시나리오 수취 가맹점 계좌가 DB에 없어 원장·감사 로그가 빠지던 문제와 잔액 초과 거래의 잘못된 소진율 사유를 고치고 회귀 테스트 추가',
     ],
     shared: ['지도교수 자문을 받으며 혼자 개발했습니다. 저장소 커밋은 모두 본인 계정입니다.'],
   },
@@ -118,7 +119,7 @@ export const fdsAgent: Project = {
     },
   ],
   checks: [
-    { item: '엔드투엔드 동작', state: 'verified', note: '테스트 18개 통과 (릴리스 모델로 직접 실행, 2026-12-15)' },
+    { item: '엔드투엔드 동작', state: 'verified', note: '테스트 21개 통과 (골든 18 · 회귀 3, 릴리스 모델로 Docker에서 실행, 2026-12-20)' },
     { item: '분할·리샘플링 순서', state: 'verified', note: '시간 분할 뒤 train에만 적용, test는 실제 비율 유지' },
     { item: '성능 수치', state: 'verified', note: 'ml/results/metrics.json · MODEL_CARD (시드 3개). PaySim 시뮬레이션 데이터 기준' },
     { item: '학습-서빙 피처 일치', state: 'verified', note: '공용 features.py, 골든 테스트' },
@@ -141,5 +142,5 @@ export const fdsAgent: Project = {
     '테스트를 CI에서 릴리스 모델과 함께 실행',
   ],
   links: [{ label: '저장소', url: 'https://github.com/wol20670/Fintech-FDS-Agent' }],
-  sources: ['scratchpad/analysis/fds-agent.md', 'FDS@9c1928a'],
+  sources: ['scratchpad/analysis/fds-agent.md', 'FDS@9c1928a', 'FDS@94dbcf9'],
 }
