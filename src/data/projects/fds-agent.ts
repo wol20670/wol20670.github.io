@@ -26,7 +26,29 @@ export const fdsAgent: Project = {
     '피처 제거 실험으로 성능 대부분이 "금액 ≈ 거래 전 잔액" 패턴에서 나온다는 한계를 수치로 확인 (PR-AUC 0.9998 → 0.9086)',
   ],
   keyFigure: { value: '99.53%', label: '시간 분할 test Recall, Precision 100% (PaySim · 시드 3개 평균)' },
-  shots: [],
+  shots: [
+    {
+      src: 'img/fds-high.jpg',
+      alt: '1,500만 원 전액 이체 심사 화면. 위험 점수 0.8353과 차단 권고, XGBoost SHAP 기여도 6개가 보인다.',
+      caption: '잔액 1,500만 원을 전액 이체하자 모델 점수가 차단 기준을 넘었습니다. XGBoost에서 위험 점수를 가장 많이 높인 항목은 거래 후 예상 잔액이었습니다.',
+      kind: 'real',
+      badge: '실행 화면 · 모의 거래',
+    },
+    {
+      src: 'img/fds-rule.jpg',
+      alt: '잔액 87만 원인 계좌에서 200만 원 이체를 시도한 결과. 모델 점수는 0.0001이고 최종 등급은 HIGH다.',
+      caption: '모델 점수는 0.0001이었지만 이체 금액이 잔액을 초과해 차단을 권고했습니다. 규칙이 적용돼도 원래 점수는 그대로 표시합니다.',
+      kind: 'real',
+      badge: '실행 화면 · 모의 거래',
+    },
+    {
+      src: 'img/fds-logs.jpg',
+      alt: '모의 거래 6건의 심사 이력과 서버 기록. 승인 2건, 추가 인증 1건, 차단 권고 3건이 표시된다.',
+      caption: '같은 세션에서 실행한 모의 거래 6건입니다. 위험 등급과 권고 조치로 필터링하고 서버에 저장된 심사 사유를 확인할 수 있습니다.',
+      kind: 'real',
+      badge: '실행 화면 · 모의 거래',
+    },
+  ],
   architecture: {
     lanes: [
       { label: '오프라인 학습 (ml/train.py)', nodes: ['PaySim 636만 행 · SHA-256 고정', 'step 기준 시간 분할 70/15/15', 'train만 Under + SMOTE', 'XGBoost(GPU) · LightGBM', 'LR 메타모델 ← val 예측'] },
