@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { CaseStudy, Project } from '../data/types'
 import { projects } from '../data/projects'
+import { artOf, roomSummary } from '../data/room'
+import { Back, Out } from './icons'
+import { RoomScene } from './RoomScene'
 import { ArchDiagram, Gallery, categoryLabel, pad, stateLabel } from './parts'
 
 const steps: [keyof CaseStudy, string][] = [
@@ -18,6 +21,8 @@ const steps: [keyof CaseStudy, string][] = [
 const Ext = ({ url, children }: { url: string; children: React.ReactNode }) => (
   <a href={url} target="_blank" rel="noreferrer">{children}</a>
 )
+
+const always = () => true
 
 /** 스크롤 위치에 맞춰 목차의 현재 섹션을 고른다 */
 function useSpy(ids: string[]) {
@@ -50,28 +55,79 @@ export function ProjectPage({ p }: { p: Project }) {
     e.preventDefault() // 해시는 프로젝트 라우팅에 쓰므로 그대로 둔다
     document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
-  const style = { '--tint': p.tint ?? '#808080' } as React.CSSProperties
+  const room = roomSummary[p.slug]
+  const repo = p.links.find((l) => l.url.startsWith('https://github.com/'))
+  const tabs = [['s-overview', 'Overview'], ['s-arch', 'Architecture'], ['s-study', 'Case Study']]
+  const tab = useSpy(tabs.map((t) => t[0]))
 
   return (
-    <article className="pp" style={style}>
-      <header className="band pp-head">
+    <article className="pp">
+      <header className="hero hero-nap">
+        <RoomScene scene="c" intro={always} still="nap-still" />
+        <div className="hero-text">
+          <a className="back" href="#work"><Back />All Projects</a>
+          <p className="eyebrow">Project <span>{pad(i + 1)} / {pad(projects.length)}</span></p>
+          <h1 className={p.name.length > 12 ? 'long' : undefined}>{p.name}</h1>
+          <p className="hero-sub">{room.subtitle}</p>
+        </div>
+        {repo && <a className="hero-repo" href={repo.url} target="_blank" rel="noreferrer">GitHub <Out /></a>}
+      </header>
+
+      <div className="sum">
+        <nav className="tabs" aria-label="요약">
+          {tabs.map(([id, label]) => (
+            <a key={id} href={`#${p.slug}`} onClick={jump(id)} aria-current={tab === id ? 'location' : undefined}>{label}</a>
+          ))}
+          {repo && <a className="tabs-repo" href={repo.url} target="_blank" rel="noreferrer">GitHub <Out /></a>}
+        </nav>
+
+        <section id="s-overview" className="sum-over" aria-labelledby="so-h">
+          <h2 id="so-h">Overview</h2>
+          <p className="sum-blurb">{room.blurb[0]}<br />{room.blurb[1]}</p>
+          <img className="sum-art" src={artOf(p.slug)} alt="" />
+          <dl className="sum-facts">
+            <div><dt>기간</dt><dd>{room.period}</dd></div>
+            <div><dt>역할</dt><dd>{room.role}</dd></div>
+          </dl>
+          <ul className="sum-stack" aria-label="주요 기술">{room.stack.map((x) => <li key={x}>{x}</li>)}</ul>
+        </section>
+
+        <section id="s-arch" aria-labelledby="sa-h">
+          <h2 id="sa-h">Architecture</h2>
+          <ol className="flow">
+            {room.flow.nodes.map((n, k) => (
+              <li key={n}>
+                <span className="flow-node">{n}</span>
+                {k < 2 && <span className="flow-edge">{room.flow.edges[k]}</span>}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="s-study" className="sum-study" aria-labelledby="ss-h">
+          <h2 id="ss-h">Case Study</h2>
+          <div className="study">
+            <div><h3>{room.study.title}</h3><p>{room.study.condition}</p></div>
+            {room.study.figures.map((x) => <p className="figure" key={x.label}><b>{x.value}</b><span>{x.label}</span></p>)}
+          </div>
+        </section>
+      </div>
+
+      <section className="band" aria-label="프로젝트 정보">
         <div className="wrap">
-          <a className="back" href="#work">← 모든 프로젝트</a>
-          <p className="muted">{categoryLabel[p.category]} · {pad(i + 1)} / {pad(projects.length)}</p>
-          <h1>{p.name}{p.nameKo && <span className="muted"> {p.nameKo}</span>}</h1>
           <p className="lead">{p.tagline}</p>
           <dl className="facts">
             <div><dt>기간</dt><dd>{p.period}</dd></div>
             <div><dt>형태 · 인원</dt><dd>{categoryLabel[p.category]} · {p.team}</dd></div>
             <div><dt>내 역할</dt><dd>{p.role}</dd></div>
             <div><dt>상태</dt><dd>{p.status}</dd></div>
-            <div className="wide"><dt>기술</dt><dd className="mono">{p.stack.join(' · ')}</dd></div>
+            <div className="wide"><dt>기술</dt><dd>{p.stack.join(' · ')}</dd></div>
           </dl>
           {p.links.length > 0 && (
-            <p className="link-row">{p.links.map((l) => <Ext key={l.url} url={l.url}>{l.label} ↗</Ext>)}</p>
+            <p className="link-row">{p.links.map((l) => <Ext key={l.url} url={l.url}>{l.label} <Out /></Ext>)}</p>
           )}
         </div>
-      </header>
+      </section>
 
       {p.shots.length > 0 && (
         <section className="band showcase" aria-label="실제 화면">
@@ -138,7 +194,7 @@ export function ProjectPage({ p }: { p: Project }) {
                 )}
               </dl>
               {c.evidence.length > 0 && (
-                <p className="evidence"><span className="muted">근거</span>{c.evidence.map((e) => <Ext key={e.url} url={e.url}>{e.label} ↗</Ext>)}</p>
+                <p className="evidence"><span className="muted">근거</span>{c.evidence.map((e) => <Ext key={e.url} url={e.url}>{e.label} <Out /></Ext>)}</p>
               )}
             </section>
           ))}
@@ -169,7 +225,7 @@ export function ProjectPage({ p }: { p: Project }) {
               <div><h3>다음에 할 일</h3><ul>{p.next.map((x) => <li key={x}>{x}</li>)}</ul></div>
             </div>
             {p.links.length > 0 && (
-              <p className="link-row">{p.links.map((l) => <Ext key={l.url} url={l.url}>{l.label} ↗</Ext>)}</p>
+              <p className="link-row">{p.links.map((l) => <Ext key={l.url} url={l.url}>{l.label} <Out /></Ext>)}</p>
             )}
           </section>
         </div>

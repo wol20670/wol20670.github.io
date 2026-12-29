@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { chooseTheme, useTheme } from '../room/theme'
+import { Moon, Sun } from './icons'
 import type { Architecture, Category, CheckState, Shot } from '../data/types'
 
 export const categoryLabel: Record<Category, string> = {
@@ -95,9 +97,9 @@ export function Gallery({ shots }: { shots: Shot[] }) {
 }
 
 /** 레인 도식. '!'로 시작하는 노드는 직접 담당 영역으로 강조 */
-export function ArchDiagram({ a, label, mini }: { a: Architecture; label: string; mini?: boolean }) {
+export function ArchDiagram({ a, label }: { a: Architecture; label: string }) {
   return (
-    <figure className={`arch${mini ? ' mini' : ''}`} aria-label={`${label} 시스템 구조`}>
+    <figure className="arch" aria-label={`${label} 시스템 구조`}>
       <div className="lanes">
         {a.lanes.map((lane, i) => (
           <div className="lane-wrap" key={lane.label}>
@@ -116,38 +118,18 @@ export function ArchDiagram({ a, label, mini }: { a: Architecture; label: string
           </div>
         ))}
       </div>
-      {!mini && (
-        <figcaption>
+      <figcaption>
           <span className="legend"><i className="mine-dot" />직접 담당</span> {a.caption}
         </figcaption>
-      )}
     </figure>
   )
 }
 
-// 테마: 첫 방문은 다크. index.html의 인라인 스크립트가 그리기 전에 저장된 값을 적용한다.
-type Theme = 'dark' | 'light'
-const KEY = 'portfolio-theme'
-const current = (): Theme => (document.documentElement.dataset.ui === 'light' ? 'light' : 'dark')
-
 export function ThemeToggle() {
-  const [t, setT] = useState<Theme>(current)
-  useEffect(() => { document.documentElement.dataset.ui = t }, [t])
-  const flip = () => {
-    const next: Theme = t === 'dark' ? 'light' : 'dark'
-    const root = document.documentElement
-    root.classList.add('theming')
-    setT(next)
-    try { localStorage.setItem(KEY, next) } catch { /* 저장소가 막힌 환경: 이번 방문에만 적용 */ }
-    setTimeout(() => root.classList.remove('theming'), 260)
-  }
+  const dark = useTheme() === 'dark'
   return (
-    <button type="button" className="icon-btn theme" onClick={flip} aria-pressed={t === 'dark'} aria-label="다크 테마" title={t === 'dark' ? '라이트 테마로 전환' : '다크 테마로 전환'}>
-      {t === 'dark' ? (
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z" fill="currentColor" /></svg>
-      ) : (
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor" /><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
-      )}
+    <button type="button" className="bare theme" onClick={() => chooseTheme(dark ? 'light' : 'dark')} aria-pressed={dark} aria-label="다크 테마" title={dark ? '라이트 테마로 전환' : '다크 테마로 전환'}>
+      {dark ? <Moon /> : <Sun />}
     </button>
   )
 }

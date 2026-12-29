@@ -1,73 +1,33 @@
-import { useState } from 'react'
 import { projects } from '../data/projects'
-import type { Project } from '../data/types'
 import { capabilities, certs, profile, stack, timeline } from '../data/profile'
-import { ArchDiagram, Frame, categoryLabel, kindLabel, pad } from './parts'
+import { roomSummary } from '../data/room'
+import { takeHomeIntro } from '../room/arrival'
+import { blogUrl, isBlog } from '../room/links'
+import { useTheme } from '../room/theme'
+import { Out } from './icons'
+import { RoomScene } from './RoomScene'
+import { pad } from './parts'
 
 const nameOf = (slug: string) => projects.find((p) => p.slug === slug)?.name ?? slug
-const tint = (p: Project) => ({ '--tint': p.tint ?? '#808080' }) as React.CSSProperties
-
-/** 프로젝트 고유 색 패널 + 실제 화면(없으면 코드 기준 구조도) */
-function Visual({ p, eager }: { p: Project; eager?: boolean }) {
-  return (
-    <div className={`panel${p.shots[0] ? '' : ' panel-arch'}`} style={tint(p)}>
-      {p.shots[0] ? <Frame shot={p.shots[0]} eager={eager} /> : p.architecture && <ArchDiagram a={p.architecture} label={p.name} mini />}
-      {(p.shots[0]?.badge || p.shots[0]?.kind === 'masked') && <span className="panel-tag">{p.shots[0].badge ?? kindLabel.masked}</span>}
-    </div>
-  )
-}
 
 function WorkIndex() {
-  const [on, setOn] = useState(0)
+  const mode = useTheme() === 'dark' ? 'night' : 'day'
   return (
-    <section className="band" id="work" aria-labelledby="work-h">
-      <div className="wrap">
-        <div className="sec-head">
-          <h2 id="work-h">프로젝트</h2>
-          <p className="mono muted">{pad(1)} — {pad(projects.length)}</p>
-        </div>
-        <div className="wi">
-          <ol className="wi-list">
-            {projects.map((p, i) => (
-              <li key={p.slug} className={i === on ? 'on' : undefined}>
-                <a href={`#${p.slug}`} onMouseEnter={() => setOn(i)} onFocus={() => setOn(i)}>
-                  <span className="wi-n mono">{pad(i + 1)}</span>
-                  <span className="wi-main">
-                    <span className="wi-name">{p.name}</span>
-                    <span className="wi-type">{categoryLabel[p.category]} · {p.team.split(' (')[0]}</span>
-                    <span className="wi-line">{p.tagline}</span>
-                  </span>
-                  <span className="wi-go" aria-hidden="true">→</span>
-                </a>
-                <div className="wi-m" aria-hidden="true">
-                  {p.shots[0] && <Visual p={p} />}
-                  {p.keyFigure && <p className="kf"><b>{p.keyFigure.value}</b> {p.keyFigure.label}</p>}
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="wi-preview">
-            {projects.map((p, i) => (
-              <div className={`pv${i === on ? ' on' : ''}`} key={p.slug} inert={i !== on} aria-hidden={i !== on}>
-                <a href={`#${p.slug}`} className="pv-visual" tabIndex={-1} aria-hidden="true">
-                  <Visual p={p} eager={i === 0} />
-                </a>
-                <div className="pv-meta">
-                  <div>
-                    <p className="pv-name">{p.name}{p.nameKo && <span className="muted"> {p.nameKo}</span>}</p>
-                    <p className="pv-role"><span className="muted">내 역할</span> {p.role}</p>
-                    <p className="pv-stack mono">{p.stack.slice(0, 6).join(' · ')}</p>
-                  </div>
-                  {p.keyFigure && (
-                    <p className="kf kf-big"><b>{p.keyFigure.value}</b><span>{p.keyFigure.label}</span></p>
-                  )}
-                </div>
-                {!p.shots[0] && <p className="fine">화면 캡처 대신 코드를 근거로 그린 구조도입니다.</p>}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+    <section className="work" id="work" aria-labelledby="work-h">
+      <h2 id="work-h">Projects <sup>{pad(projects.length)}</sup></h2>
+      <ol>
+        {projects.map((p, i) => (
+          <li key={p.slug}>
+            <a href={`#${p.slug}`}>
+              <span className="work-n">{pad(i + 1)}</span>
+              <img className="work-spot" src={`room/spot-${p.slug}-${mode}.webp`} alt="" width="116" height="68" />
+              <span className="work-name">{p.name}</span>
+              <span className="work-sub">{roomSummary[p.slug]?.subtitle ?? p.nameKo ?? p.tagline}</span>
+              <Out />
+            </a>
+          </li>
+        ))}
+      </ol>
     </section>
   )
 }
@@ -75,27 +35,38 @@ function WorkIndex() {
 export function Home() {
   return (
     <>
-      <section className="band intro" aria-labelledby="intro-h">
+      <section className="hero hero-home" aria-labelledby="intro-h">
+        <RoomScene scene="a" intro={takeHomeIntro} still="home-still" />
+        <div className="hero-text">
+          <p className="eyebrow">Backend Developer</p>
+          <h1 id="intro-h">Won<br />Byeongchan</h1>
+          <p className="hero-sub"><span>{profile.name}</span><span aria-hidden="true">/</span><span>Java · Spring</span></p>
+        </div>
+      </section>
+
+      <WorkIndex />
+
+      <section className="band" aria-labelledby="lead-h">
         <div className="wrap intro-grid">
           <div>
-            <p className="who"><b>{profile.name}</b> <span className="muted">{profile.role}</span></p>
-            <h1 id="intro-h">{profile.headline}</h1>
+            <p className="muted">{profile.role}</p>
+            <h2 id="lead-h" className="headline">{profile.headline}</h2>
             <p className="lead">{profile.intro[0]}</p>
           </div>
-          <dl className="intro-facts">
+          <dl className="facts-list">
             <div><dt>지원 직무</dt><dd>백엔드 개발</dd></div>
             <div><dt>주력</dt><dd>Java 21 · Spring Boot · JPA · MySQL</dd></div>
             <div><dt>학력</dt><dd>을지대학교 의료IT학과 <span className="muted">2027.02 졸업 예정</span></dd></div>
             <div><dt>교육</dt><dd>을지대 × 원티드 포텐업 <span className="muted">2026.08 ~ 2027.02</span></dd></div>
             <div><dt>연락</dt><dd className="links">
               <a href={`mailto:${profile.email}`}>{profile.email}</a>
-              {profile.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a>)}
+              {profile.links.map((l) => isBlog(l.url)
+                ? <a key={l.url} href={blogUrl}>{l.label} <Out /></a>
+                : <a key={l.url} href={l.url} target="_blank" rel="noreferrer">{l.label} <Out /></a>)}
             </dd></div>
           </dl>
         </div>
       </section>
-
-      <WorkIndex />
 
       <section className="band" id="skills" aria-labelledby="skills-h">
         <div className="wrap">
@@ -114,7 +85,7 @@ export function Home() {
                     {c.proofs.map((pr) => (
                       <li key={pr.label}>
                         <a href={pr.url} {...(pr.url.startsWith('#') ? {} : { target: '_blank', rel: 'noreferrer' })}>{pr.label}</a>
-                        <span className="mono muted">{nameOf(pr.project)}</span>
+                        <span className="muted">{nameOf(pr.project)}</span>
                       </li>
                     ))}
                   </ul>
@@ -125,7 +96,7 @@ export function Home() {
         </div>
       </section>
 
-      <section className="band tone" aria-labelledby="stack-h">
+      <section className="band" aria-labelledby="stack-h">
         <div className="wrap split">
           <div>
             <h2 id="stack-h">사용해 본 기술</h2>
@@ -158,7 +129,7 @@ export function Home() {
             <ol className="timeline">
               {timeline.map((t) => (
                 <li key={t.what}>
-                  <span className="when mono">{t.when}</span>
+                  <span className="when">{t.when}</span>
                   <span><strong>{t.what}</strong><span className="muted">{t.note}</span></span>
                 </li>
               ))}
@@ -168,7 +139,7 @@ export function Home() {
             <h2>자격증</h2>
             <ol className="timeline">
               {certs.map((c) => (
-                <li key={c.what}><span className="when mono">{c.when}</span><span><strong>{c.what}</strong></span></li>
+                <li key={c.what}><span className="when">{c.when}</span><span><strong>{c.what}</strong></span></li>
               ))}
             </ol>
           </div>
