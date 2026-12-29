@@ -15,6 +15,13 @@
   --mine: #4c3a22;
   --mine-line: #b98a45;
   --btn: rgb(43 32 38 / 0.86);
+  /* 장면 옆 그라데이션: far = 화면 끝, near = 영상이 시작되는 벽 색(rgb) */
+  --home-far: #17111f;
+  --home-near: 44 35 66;
+  --nap-far: #1a1220;
+  --nap-near: 60 40 74;
+  --hero-accent: var(--accent);
+  --hero-shadow: 0 1px 14px rgb(18 13 23 / 0.45);
 
   /* 시안(1351px)의 1px. PC에서는 화면 폭을 따라 같은 비율로 커지고 작아진다 */
   --u: clamp(0.56px, 0.07402vw, 1.12px);
@@ -46,6 +53,12 @@
   --mine: #fdebc0;
   --mine-line: #d3a24d;
   --btn: rgb(255 249 240 / 0.86);
+  --home-far: #f0d5c2;
+  --home-near: 252 234 222;
+  --nap-far: #e8c4b2;
+  --nap-near: 241 212 200;
+  --hero-accent: #8f3315; /* 그늘진 벽 위에서도 대비 4.5:1 이상 */
+  --hero-shadow: none;
 }
 
 /* ───────── 기본 ───────── */
@@ -117,14 +130,25 @@ main:focus { outline: none; }
 .menu li + li { border-top: 1px solid var(--line); }
 .menu li a { display: block; padding: 12px 0; font: 500 15px/1.4 var(--sans); }
 
-/* ───────── 방 장면 ─────────
-   영상은 자르지 않고 16:9 그대로 두고, 남는 옆 벽은 .scene-ext 가 이어 그린다. */
+/* ───────── 방 장면 ───────── */
 .hero { position: relative; overflow: hidden; background: var(--bg); }
-.hero-home { height: min(39.6vw, 860px); }
-.hero-nap { height: min(33.2vw, 740px); }
-.scene { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(transparent, #000 22px); mask-image: linear-gradient(transparent, #000 22px); }
+.hero-home { --h: min(39.6vw, 860px); --far: var(--home-far); --near: var(--home-near); --soft: 0.11; height: var(--h); }
+.hero-nap { --h: min(33.2vw, 740px); --far: var(--nap-far); --near: var(--nap-near); --soft: 0.03; height: var(--h); }
+/* 영상은 16:9 원본 그대로 한쪽에 붙이고, 남는 벽은 선형 그라데이션 하나로 잇는다.
+   --fw 영상 폭, --gap 남는 폭, --e 영상 위로 겹쳐 사라지는 폭 */
+.scene {
+  --fw: calc(var(--h) * 16 / 9);
+  --gap: calc(100% - var(--fw));
+  --e: calc(var(--fw) * max(var(--soft), var(--bleed, 0)));
+  position: absolute; inset: 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 22px);
+  mask-image: linear-gradient(transparent, #000 22px);
+}
 .scene-frame { position: absolute; top: 0; right: 0; height: 100%; aspect-ratio: 16 / 9; user-select: none; touch-action: pan-y pinch-zoom; }
-.scene-ext { position: absolute; top: 0; left: 0; height: 100%; }
+.scene-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to right, var(--far), rgb(var(--near)) calc(var(--gap) + 1px), rgb(var(--near) / 0) calc(var(--gap) + var(--e)));
+}
 .scene-poster, .scene-video, .scene-canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
 .scene-video, .scene-canvas { visibility: hidden; }
 .scene-video.on, .scene-canvas.on { visibility: visible; }
@@ -136,9 +160,9 @@ main:focus { outline: none; }
 .scene-btn svg { width: 24px; }
 .scene-skip { height: 40px; padding: 0 16px; border-radius: 20px; font-size: 13px; font-weight: 500; }
 
-.hero-text { position: absolute; z-index: 1; pointer-events: none; color: var(--text); }
+.hero-text { position: absolute; z-index: 1; pointer-events: none; color: var(--text); text-shadow: var(--hero-shadow); }
 .hero-text a { pointer-events: auto; color: inherit; }
-.eyebrow { margin: 0; color: var(--accent); text-transform: uppercase; font-family: var(--logo); font-weight: 500; letter-spacing: 0.16em; }
+.eyebrow { margin: 0; color: var(--hero-accent); text-transform: uppercase; font-family: var(--logo); font-weight: 500; letter-spacing: 0.16em; }
 .hero-home .hero-text { left: calc(49 * var(--u)); top: calc(66 * var(--u)); }
 .hero-home .eyebrow { font-size: calc(19.5 * var(--u)); line-height: 1.4; }
 .hero-home h1 { font-size: calc(56 * var(--u)); line-height: 0.95; letter-spacing: -0.045em; margin: calc(20 * var(--u)) 0 0; }
@@ -383,10 +407,11 @@ dt { color: var(--muted); }
 
   /* 장면은 화면 폭 16:9 전체. 제목은 그 위 여백에 놓여 고양이와 겹치지 않는다 */
   .hero-home { height: calc(148px + 56.25vw); }
-  .hero-home .scene, .hero-nap .scene { inset: auto 0 0; height: 56.25vw; -webkit-mask-image: linear-gradient(transparent, #000 26px); mask-image: linear-gradient(transparent, #000 26px); opacity: 0; transition: opacity 600ms ease; }
+  .hero-home, .hero-nap { --soft: 0; }
+  .hero-home .scene-shade { display: none; } /* 홈 영상에는 빈 벽도 늘어난 구간도 없다 */
+  .hero-home .scene, .hero-nap .scene { inset: auto 0 0; height: 56.25vw; --fw: 100vw; background: none; -webkit-mask-image: linear-gradient(transparent, #000 26px); mask-image: linear-gradient(transparent, #000 26px); opacity: 0; transition: opacity 600ms ease; }
   .hero-home .scene[data-live], .hero-nap .scene[data-live] { opacity: 1; }
   .scene-frame { width: 100%; height: auto; right: auto; left: 0; }
-  .scene-ext { display: none; }
 
   /* 영상이 뜨기 전, 모션 줄이기, 자동재생 차단 때의 시안 그림 */
   .scene-still { display: block; position: absolute; inset: auto 0 0; transition: opacity 600ms ease; }
@@ -405,7 +430,7 @@ dt { color: var(--muted); }
   .scene-btn svg { width: 21px; }
   .scene-skip { height: 32px; padding: 0 13px; font-size: 12px; }
 
-  .hero-home .hero-text { left: 20px; top: 28px; }
+  .hero-home .hero-text { left: 20px; top: 28px; text-shadow: none; }
   .eyebrow { font-family: var(--sans); font-weight: 700; }
   .hero-home .eyebrow { font-size: 9.5px; letter-spacing: 0.21em; }
   .hero-home h1 { font-size: 38px; line-height: 38px; margin-top: 5px; }
@@ -429,7 +454,7 @@ dt { color: var(--muted); }
   .timeline li, .contact li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 
   .hero-nap { height: auto; padding: 12px 20px calc(56.25vw + 6px); }
-  .hero-nap .hero-text { position: relative; inset: auto; text-align: center; }
+  .hero-nap .hero-text { position: relative; inset: auto; text-align: center; text-shadow: none; }
   .hero-nap .back, .hero-repo { display: flex; width: max-content; font: 400 13.5px/22px var(--sans); color: var(--muted); }
   .hero-repo { align-items: center; position: absolute; right: 23px; top: 12px; z-index: 1; }
   .hero-nap .eyebrow { font-size: 10.5px; letter-spacing: 0.22em; margin-top: 9px; }
