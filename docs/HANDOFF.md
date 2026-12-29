@@ -1,6 +1,6 @@
 # Room 리디자인 인수인계
 
-2026-12-29 기준. 포트폴리오와 기술 블로그 두 저장소를 함께 다룬다.
+2026-12-30 기준. 포트폴리오, 기술 블로그, GitHub 프로필 세 저장소를 함께 다룬다.
 새 세션에서는 이 문서를 먼저 읽고 시작한다.
 
 ## 1. 현재 상태
@@ -9,8 +9,9 @@
 |---|---|---|
 | `Portfolio` | wol20670/wol20670.github.io (React 19 + TypeScript + Vite, 해시 라우팅) | https://wol20670.github.io/ |
 | `my-blog` | wol20670/my-blog (Jekyll + Chirpy 7.6.0, baseurl `/my-blog`) | https://wol20670.github.io/my-blog/ |
+| `wol20670` | wol20670/wol20670 (프로필 README, `main`만 사용) | https://github.com/wol20670 |
 
-- 두 저장소 모두 `feature/room-redesign`에서 작업하고 `main`에 반영했다. **`main`에 푸시하면 바로 운영 배포된다.**
+- 포트폴리오와 블로그는 `feature/room-redesign`에서 작업하고 `main`에 반영했다. **`main`에 푸시하면 바로 운영 배포된다.**
 - 리디자인 전 `main`: Portfolio `f0d59aa`, my-blog `98a632a`. 되돌릴 때 기준으로 쓴다.
 - 큰 구조와 애니메이션은 확정됐다. 지금은 세부를 다듬는 단계다.
 
@@ -25,6 +26,7 @@
 ### 알려진 문제
 - 상세 바닥 선이 시바견 왼쪽에서 살짝 꺾여 보임(원본 영상 문제, 재렌더링 필요)
 - 32:9 라이트에서 그라데이션에 옅은 세로 띠가 보일 수 있음
+- 고양이 대기 그림(`a-*-0.webp`)의 왼쪽 귀 끝에 세로로 잘린 자국이 있음. 포트폴리오 홈과 프로필 배너에 똑같이 보임(원본 그림 문제)
 - 프로젝트 목록의 작은 그림 5종은 시안에서 오려 낸 것이라 고해상도에서 흐릴 수 있음
 - Safari, Firefox, 실제 휴대폰은 미검증
 
@@ -47,9 +49,10 @@
 C:\project\me\
   Portfolio\              git
   my-blog\                git
+  wol20670\               git. 프로필 README
   Room-Handoff\           직접 옮김. 디자인 원본(Screens = 시안 36장, Motion, Mouse, Artwork)
   Room-Claude-Start.md    직접 옮김. 처음 작업 지시서
-  room-check\             직접 옮김. 검사 도구(node_modules 제외)
+  room-check\             직접 옮김. 검사 도구와 프로필 그림 도구(node_modules 제외)
   Tag-Art\                직접 옮김. GPT에서 받은 태그 그림
 ```
 
@@ -60,6 +63,8 @@ cd C:\project\me\Portfolio
 git fetch; git switch feature/room-redesign; git pull; npm ci
 cd ..\my-blog
 git fetch; git switch feature/room-redesign; git pull; bundle install
+cd ..
+git clone https://github.com/wol20670/wol20670.git
 ```
 
 로컬에서 두 사이트를 오가려면 커밋하지 않는 설정 파일 두 개를 만든다.
@@ -184,3 +189,30 @@ node serve.cjs              # 별도 터미널. 두 빌드를 4173 포트에서 
 | `node mermaid.cjs` | 다이어그램 전체의 색과 크기 |
 
 `tp.cjs`는 다른 검사와 동시에 돌리면 시간 초과로 실패할 수 있다. 실패하면 단독으로 다시 돌린다.
+
+## 9. GitHub 프로필 README
+
+배너, `Portfolio`·`Blog` 버튼, 한국어·영어 소개, 움직이는 프로젝트 목록, 기술 배지로 되어 있다. 2026-12-30에 사용자가 현재 모습으로 확정했다.
+
+- 프로젝트 목록은 글자까지 그림이다. 글자를 복사할 수 있는 안도 만들었지만, 사용자가 글꼴이 예쁜 현재 방식을 골랐다. 복사되는 안은 `room-check\preview\preview-text.html`에 있다.
+- 배지를 누르면 각 기술의 공식 오픈소스 저장소로 간다. New-Academy는 공개 저장소가 없어 자물쇠 버튼이 포트폴리오 상세로 간다.
+
+### 고치는 방법
+
+`README.md`를 직접 고치지 말고 `room-check\tools\readme.cjs`를 고친 뒤 실행한다. README를 새로 쓰고 `room-check\shots\readme.html`에 미리보기를 만든다.
+
+| 도구 (`room-check` 기준) | 만드는 것 |
+|---|---|
+| `tools\readme.cjs` | README와 미리보기 |
+| `tools\banner.cjs` | 움직이는 배너. `serve.cjs`를 켜 둔 채 실행 |
+| `tools\buttons.cjs` | `Portfolio`·`Blog` 버튼. 아이콘은 `tools\lucide`(Lucide, ISC) |
+| `tools\badges.cjs` | 기술 배지. 아이콘은 `tools\brand` |
+| `preview\rows.cjs` | 움직이는 프로젝트 줄. `preview\assets\row-*`를 `wol20670\assets`로 복사해 쓴다 |
+
+`buttons.cjs`는 README에서 쓰지 않는 `btn-code-*`, `btn-private-*`도 만드니 커밋에서 뺀다.
+
+### GitHub README의 제약
+
+- CSS와 JavaScript를 쓸 수 없다. 움직임은 WebP 그림으로만 넣는다. `srcset`에 여러 크기를 적거나 `sizes`를 써도 지워진다.
+- 낮·밤과 PC·폰 그림은 `<picture>`의 `media`로 나눈다. **PC용 밤 그림을 첫 번째에 둔다.** GitHub는 테마를 직접 `Dark`로 고른 사람에게 첫 번째 `prefers-color-scheme: dark` 그림을 너비와 무관하게 보여 준다. 그래서 이 설정으로 폰 브라우저에서 보면 PC용 그림이 작게 나온다(막을 수 없음).
+- 같은 이름으로 그림을 바꾸면 최대 5분쯤 이전 그림이 보인다.
