@@ -81,4 +81,13 @@ export const roomSummary: Record<string, RoomSummary> = {
   },
 }
 
+/** 기술 로고. 출처: Devicon(MIT), Simple Icons(CC0), XGBoost·LightGBM·SHAP 공식 저장소. 상표권은 각 소유자에게 있다 */
+const logos: Record<string, string> = {
+  'Java 21': 'java.svg', 'Spring Boot': 'spring-boot.svg', MySQL: 'mysql.svg', React: 'react.svg', 'Three.js': 'three.svg',
+  'Next.js': 'next.svg', TypeScript: 'typescript.svg', Vite: 'vite.svg', Zustand: 'zustand.webp', Playwright: 'playwright.svg',
+  'TanStack Query': 'tanstack.svg', Supabase: 'supabase.svg',
+  Python: 'python.svg', XGBoost: 'xgboost.svg', LightGBM: 'lightgbm.svg', FastAPI: 'fastapi.svg', SHAP: 'shap.svg',
+}
+export const logoOf = (name: string) => logos[name] && `room/logo-${logos[name]}`
+
 export const artOf = (slug: string) => `room/art-${slug}.${slug === 'new-academy' ? 'svg' : 'webp'}`

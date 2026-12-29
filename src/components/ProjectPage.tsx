@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { CaseStudy, Project } from '../data/types'
 import { projects } from '../data/projects'
-import { artOf, roomSummary } from '../data/room'
+import { artOf, logoOf, roomSummary } from '../data/room'
 import { Back, Out } from './icons'
 import { RoomScene } from './RoomScene'
 import { ArchDiagram, Gallery, categoryLabel, pad, stateLabel } from './parts'
@@ -89,7 +89,7 @@ export function ProjectPage({ p }: { p: Project }) {
             <div><dt>기간</dt><dd>{room.period}</dd></div>
             <div><dt>역할</dt><dd>{room.role}</dd></div>
           </dl>
-          <ul className="sum-stack" aria-label="주요 기술">{room.stack.map((x) => <li key={x}>{x}</li>)}</ul>
+          <ul className="sum-stack" aria-label="주요 기술">{room.stack.map((x) => <li key={x} data-tech={x}>{logoOf(x) && <img src={logoOf(x)} alt="" />}<span>{x}</span></li>)}</ul>
         </section>
 
         <section id="s-arch" aria-labelledby="sa-h">
@@ -121,7 +121,6 @@ export function ProjectPage({ p }: { p: Project }) {
             <div><dt>형태 · 인원</dt><dd>{categoryLabel[p.category]} · {p.team}</dd></div>
             <div><dt>내 역할</dt><dd>{p.role}</dd></div>
             <div><dt>상태</dt><dd>{p.status}</dd></div>
-            <div className="wide"><dt>기술</dt><dd>{p.stack.join(' · ')}</dd></div>
           </dl>
           {p.links.length > 0 && (
             <p className="link-row">{p.links.map((l) => <Ext key={l.url} url={l.url}>{l.label} <Out /></Ext>)}</p>

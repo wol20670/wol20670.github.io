@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { chooseTheme, useTheme } from '../room/theme'
 import { Moon, Sun } from './icons'
 import type { Architecture, Category, CheckState, Shot } from '../data/types'
@@ -96,6 +96,9 @@ export function Gallery({ shots }: { shots: Shot[] }) {
   )
 }
 
+/** 연결 이름을 단어 단위로만 줄바꿈한다. '·'와 '+'는 앞 단어에 붙인다 */
+const edgeWords = (t: string) => t.replace(/ ([·+])/g, '\u00a0$1').split(' ')
+
 /** 레인 도식. '!'로 시작하는 노드는 직접 담당 영역으로 강조 */
 export function ArchDiagram({ a, label }: { a: Architecture; label: string }) {
   return (
@@ -113,7 +116,7 @@ export function ArchDiagram({ a, label }: { a: Architecture; label: string }) {
               </ul>
             </div>
             {i < a.edges.length && (
-              <div className="edge" aria-hidden="true"><span>{a.edges[i]}</span></div>
+              <div className="edge" aria-hidden="true"><span>{edgeWords(a.edges[i]).map((w, k) => <Fragment key={w}>{k > 0 && ' '}<i>{w}</i></Fragment>)}</span></div>
             )}
           </div>
         ))}
