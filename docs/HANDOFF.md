@@ -1,0 +1,186 @@
+# Room 리디자인 인수인계
+
+2026-12-29 기준. 포트폴리오와 기술 블로그 두 저장소를 함께 다룬다.
+새 세션에서는 이 문서를 먼저 읽고 시작한다.
+
+## 1. 현재 상태
+
+| 폴더 | 저장소 | 주소 |
+|---|---|---|
+| `Portfolio` | wol20670/wol20670.github.io (React 19 + TypeScript + Vite, 해시 라우팅) | https://wol20670.github.io/ |
+| `my-blog` | wol20670/my-blog (Jekyll + Chirpy 7.6.0, baseurl `/my-blog`) | https://wol20670.github.io/my-blog/ |
+
+- 두 저장소 모두 `feature/room-redesign`에서 작업하고 `main`에 반영했다. **`main`에 푸시하면 바로 운영 배포된다.**
+- 리디자인 전 `main`: Portfolio `f0d59aa`, my-blog `98a632a`. 되돌릴 때 기준으로 쓴다.
+- 큰 구조와 애니메이션은 확정됐다. 지금은 세부를 다듬는 단계다.
+
+## 2. 다음에 할 일
+
+1. **태그 그림 넣기.** GPT에서 받은 그림 11개를 태그 페이지에 배치한다(7장 참고).
+   - 그림은 상위 폴더의 `Tag-Art`에 `architecture.png`처럼 태그 이름으로 둔다.
+   - git, java, javascript, typescript, react, spring, html-css(HTML5), sql(MySQL), jpa(Hibernate) 9개는 공식 로고를 쓴다. 일부는 `Portfolio/public/room/logo-*`에 있다.
+   - 태그 페이지는 `my-blog/_layouts/tags.html`. 낮·밤 배경 모두에서 보이는지 확인한다.
+2. 화면별로 사용자가 캡처를 보내면 그 부분을 다듬는다.
+
+### 알려진 문제
+- 상세 바닥 선이 시바견 왼쪽에서 살짝 꺾여 보임(원본 영상 문제, 재렌더링 필요)
+- 32:9 라이트에서 그라데이션에 옅은 세로 띠가 보일 수 있음
+- 프로젝트 목록의 작은 그림 5종은 시안에서 오려 낸 것이라 고해상도에서 흐릴 수 있음
+- Safari, Firefox, 실제 휴대폰은 미검증
+
+## 3. 지켜야 할 것
+
+- 커밋, 푸시, PR, `main` 반영은 사용자가 요청할 때만 한다.
+- 글 원문(`_posts`), 프로젝트 데이터(`src/data/projects`, `profile.ts`), URL, SEO, 피드, 배포 설정을 보존한다.
+- 테마 gem을 직접 수정하지 않는다.
+- 시안을 실제 이미지로 열어 보고 맞춘다. 카드형 UI나 임의의 장식을 넣지 않는다.
+- 영상의 속도·크기·동작을 바꾸거나 자르거나 늘리지 않는다. 캐릭터가 제목이나 메뉴와 겹치면 안 된다.
+- `Room-Handoff`와 원본 ZIP은 수정하지 않는다.
+- **my-blog는 스쿼시 병합을 하지 않는다.** 글 수정일을 git 기록에서 읽는데, 커밋이 뭉치면 `[skip lastmod]` 구분이 사라져 모든 글이 병합한 날 수정된 것으로 나온다.
+- 글 내용과 무관하게 `_posts`를 한꺼번에 바꾸는 커밋에는 메시지에 `[skip lastmod]`를 넣는다.
+
+## 4. 새 컴퓨터 준비
+
+폴더 배치는 다음과 같다. 검사 도구가 상대 경로를 쓰므로 나란히 둔다.
+
+```text
+C:\project\me\
+  Portfolio\              git
+  my-blog\                git
+  Room-Handoff\           직접 옮김. 디자인 원본(Screens = 시안 36장, Motion, Mouse, Artwork)
+  Room-Claude-Start.md    직접 옮김. 처음 작업 지시서
+  room-check\             직접 옮김. 검사 도구(node_modules 제외)
+  Tag-Art\                직접 옮김. GPT에서 받은 태그 그림
+```
+
+필요한 것: Node.js 24, Ruby 3.4(DevKit 포함), Chrome.
+
+```powershell
+cd C:\project\me\Portfolio
+git fetch; git switch feature/room-redesign; git pull; npm ci
+cd ..\my-blog
+git fetch; git switch feature/room-redesign; git pull; bundle install
+```
+
+로컬에서 두 사이트를 오가려면 커밋하지 않는 설정 파일 두 개를 만든다.
+
+```powershell
+Set-Content C:\project\me\Portfolio\.env.development.local 'VITE_BLOG_URL=http://localhost:4000/my-blog/'
+Set-Content C:\project\me\my-blog\_config.local.yml 'portfolio_url: "http://localhost:5173/"'
+Add-Content C:\project\me\Portfolio\.git\info\exclude '.env.development.local'
+Add-Content C:\project\me\my-blog\.git\info\exclude '_config.local.yml'
+```
+
+## 5. 로컬 실행
+
+각각 별도 터미널에서 실행한다.
+
+```powershell
+# 포트폴리오 http://localhost:5173/
+cd C:\project\me\Portfolio; npm run dev
+
+# 블로그 http://localhost:4000/my-blog/
+$env:Path = "C:\Ruby34-x64\bin;$env:Path"
+cd C:\project\me\my-blog
+bundle exec jekyll serve --baseurl /my-blog --config _config.yml,_config.local.yml --destination "$env:TEMP\room-dev-blog"
+```
+
+- 블로그 개발 서버는 출력 폴더를 분리한다. `_site`를 운영 빌드와 함께 쓰면 링크 검사가 실패한다.
+- `_config.yml`이나 `_plugins`를 바꾸면 블로그 서버를 다시 켠다.
+- 로컬에서는 포트가 달라 테마 선택이 두 사이트 사이에 이어지지 않는다(정상).
+
+## 6. 구조
+
+### 장면과 공통
+- 포트폴리오 홈 = A, 블로그 홈 = B(좌우 반대), 프로젝트 상세 = C.
+- PC 대기는 WebP 포즈 17장, 모바일과 C는 반복 영상.
+- 본편은 상대 사이트에서 건너왔을 때와 탭에서 처음 열었을 때만 재생한다. 새로고침하면 대기부터. C는 상세에 들어갈 때마다 재생한다.
+- Hero는 16:9 영상을 한쪽에 붙이고 남는 벽을 선형 그라데이션 하나로 잇는다(`.scene-shade`의 far, near 색). 블로그는 방향이 반대다.
+- C 영상 왼쪽 24%에는 원본부터 늘어난 벽이 있어 `--bleed` 값으로 덮는다.
+- PC 크기 단위는 `--u`(시안 1351px의 1px), 상세는 `--d`. 모바일 기준은 390px이고 767px 이하에서 px을 쓴다.
+- 테마는 두 사이트가 localStorage의 `theme` 키를 공유한다. 선택이 없으면 시스템 설정을 따른다.
+
+### 포트폴리오
+- `src/styles.css`: 전체 스타일. 맨 위에 낮·밤 색 토큰.
+- `src/room/scene.ts`: 장면 플레이어. 블로그의 `assets/js/room-scene.js`와 같은 내용이라 한쪽을 고치면 다른 쪽도 맞춘다.
+- `src/room/`: arrival(본편 재생 조건), theme, links.
+- `src/components/`: Home, ProjectPage, RoomScene, parts, icons.
+- `src/data/room.ts`: 상세 첫 화면 요약과 기술 로고 연결. 값은 `projects/*.ts`와 같아야 한다. 새 기술을 넣으면 `logos`에도 추가한다.
+- `projects/*.ts`의 `stack`(전체 기술과 버전)은 데이터만 남아 있고 화면에는 나오지 않는다.
+- 갤러리 높이는 현재 그림에 맞춰 바뀐다. 비율이 다른 그림으로 넘기면 아래 내용이 조금 움직인다(사용자가 선택한 동작).
+
+### 블로그
+- `assets/css/jekyll-theme-chirpy.scss`: 전체 스타일. 위쪽 front matter와 `@use`는 지우면 안 된다.
+- `assets/js/room.js`: 테마, 메뉴, 목차, 홈 장면, 다이어그램 크기.
+- HTML은 한 줄로 압축되므로 인라인 스크립트에 `//` 주석을 쓰지 않는다.
+- `--pad`는 페이지 여백 변수라 다른 용도로 쓰지 않는다.
+- Chirpy 스크립트가 `#sidebar`, `#sidebar-trigger`, `#mask`, `#topbar-title`, `#search-*`와 `#main-wrapper > .container > .row` 구조를 찾으므로 유지한다.
+- Mermaid는 SVG 안에 `#id`로 색을 넣어서 `!important`로 덮는다. 글꼴을 바꾸면 칸 크기와 어긋나니 색만 바꾼다. 읽을 수 있는 최소 너비는 `room.js`가 정하고, 넘치면 옆으로 넘겨 본다.
+- Mermaid 화살표 글자에 `@`가 있으면 `-->|"@Async"|`처럼 따옴표로 감싼다.
+- `_includes/room-title.html`: `앞: 뒤`와 `앞 — 뒤` 제목의 뒷부분을 부제로 보여 준다.
+- 태그는 20개다. 새 글에는 이 안에서 1~3개를 고른다.
+  - java, javascript, typescript, react, html-css, spring, spring-mvc, jpa, sql, transaction
+  - concurrency, asynchronous, performance, exception, security, architecture, observability, deploy, test, git
+- 없앤 태그의 주소는 `_data/tag_aliases.yml`과 `_plugins/tag-aliases.rb`가 합쳐진 태그로 넘긴다.
+
+## 7. 태그 그림 요청문
+
+`Room-Handoff\Artwork\GRAVIT-and-FDS.png`를 함께 첨부한다.
+
+```text
+첨부한 그림과 같은 화풍으로 기술 블로그의 태그 아이콘 11개를 그려 줘.
+한 장에 모으지 말고, 아이콘마다 별도의 이미지로 만들어 줘.
+
+[공통 조건]
+- 1024x1024 정사각형 PNG, 배경은 완전히 투명
+- 첨부 그림처럼 따뜻한 손그림 수채화 느낌, 짙은 남보라색 외곽선
+- 주요 색: 라벤더, 남보라, 따뜻한 금색, 크림색. 포인트로 잎사귀 초록
+- 사물은 1개, 많아도 2개. 화면 가운데에 두고 캔버스의 80% 정도를 채울 것
+- 48px로 줄여도 알아볼 수 있게 윤곽을 크고 단순하게
+- 어두운 배경(#21181b)과 밝은 배경(#fdf7ef) 양쪽에서 잘 보일 것
+- 글자, 숫자, 브랜드 로고, 사람, 동물, 바닥 그림자, 주변 반짝이는 넣지 말 것
+- 11개의 시점, 선 굵기, 크기, 빛 방향을 통일할 것
+
+[아이콘 목록: 파일 이름 - 그릴 것]
+1. architecture - 나무 블록으로 쌓은 작은 집
+2. asynchronous - 모래시계와 그 둘레를 도는 화살표 하나
+3. concurrency - 실타래 두 개의 실이 서로 엮이는 모습
+4. deploy - 이륙하는 작은 로켓
+5. exception - 느낌표 대신 금이 간 종 모양의 경고등
+6. observability - 별을 보는 망원경
+7. performance - 바늘이 높은 쪽을 가리키는 속도계
+8. security - 자물쇠가 달린 방패
+9. spring-mvc - 갈림길 화살표가 세 개 달린 나무 이정표
+10. test - 체크 표시가 있는 클립보드와 시험관
+11. transaction - 양쪽 접시에 동전이 똑같이 놓인 저울
+
+먼저 1번만 그려서 보여 줘. 내가 확인하면 같은 스타일로 나머지를 이어서 그려 줘.
+```
+
+## 8. 검증
+
+수정한 뒤에는 낮·밤, PC·모바일을 실제 브라우저 스크린샷으로 확인한다.
+
+```powershell
+cd C:\project\me\Portfolio; npm run build
+cd C:\project\me\room-check\tools
+npm ci                      # 처음 한 번
+.\bb.ps1 proof              # 블로그 운영 빌드와 링크 검사
+node serve.cjs              # 별도 터미널. 두 빌드를 4173 포트에서 운영과 같은 주소로 제공
+```
+
+`serve.cjs`를 켜 둔 채 `room-check\tools`에서 실행한다.
+
+| 명령 | 내용 |
+|---|---|
+| `node tp.cjs` | 포트폴리오 동작 59개 |
+| `node tb.cjs` | 블로그와 두 사이트 왕복 45개 |
+| `node wide.cjs` | 너비 9종 |
+| `node contrast.cjs` | Hero 글자 대비 |
+| `node keep.cjs` | 리디자인 전과 주소·메타·피드 비교. 태그를 정리해서 태그 페이지, 검색 색인, 사이트맵은 다르게 나온다(정상) |
+| `node detail.cjs` | 상세 5개 × 너비 10종 배치 |
+| `node gallery.cjs` | 갤러리 넘기기와 그림·설명 간격 |
+| `node posts.cjs a audit` | 글 72개 × PC·모바일 넘침. 결과는 `room-check\shots\a-audit.txt` |
+| `node mermaid.cjs` | 다이어그램 전체의 색과 크기 |
+
+`tp.cjs`는 다른 검사와 동시에 돌리면 시간 초과로 실패할 수 있다. 실패하면 단독으로 다시 돌린다.
