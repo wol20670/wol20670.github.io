@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "room:check": "node scripts/room-sync.mjs check",
+    "room:sync": "node scripts/room-sync.mjs sync"
   },
   "dependencies": {
     "react": "^19.3.1",
