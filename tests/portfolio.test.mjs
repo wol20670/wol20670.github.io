@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, mock, test } from 'node:test'
 import { readHash } from '../src/hash.ts'
 import { untouched } from '../scripts/room-sync.mjs'
+import { readFileSync } from 'node:fs'
 
 test('해시: 정상 값과 해석할 수 없는 값', () => {
   for (const [hash, want] of [['', ''], ['#', ''], ['#gravit', 'gravit'], ['#about', 'about'], ['#%ED%95%9C%EA%B8%80', '한글'], ['#한글', '한글'],
@@ -36,10 +37,10 @@ class Node extends EventTarget {
   append(...k) { this.kids.push(...k) }
   remove() {}
   setAttribute() {}
-  removeAttribute(k) { this[k] = '' }
+  removeAttribute(k) { this[k] = ''; this.error = null }
   querySelector() { return this.kids.find((k) => k.classList.contains('on')) ?? null }
   getContext() { return new Proxy({}, { get: () => () => ({ addColorStop() {} }) }) }
-  load() {}
+  load() { this.error = null }
   pause() { this.paused = true }
   play() { requests.push(this.src); this.paused = false; return Promise.resolve() }
   requestVideoFrameCallback() { return 1 }
@@ -155,4 +156,107 @@ test('본편을 받지 못하면 대기로 넘어가고, 직접 재생하면 다
   Object.defineProperty(scene.intro, 'src', { get: () => 'a-day-intro.mp4', set() { loads++ } })
   void scene.play(0)
   assert.equal(loads, 1)
+})
+
+/* ── 반복 영상 ── */
+
+const breakLoop = () => { scene.loop.error = { code: 3 }; scene.loop.dispatchEvent(new Event('error')) }
+/** 포즈가 모두 실패해 반복 영상으로 대기하는 상태 */
+const looping = async () => {
+  reply = async (u) => { if (/-day-[1-9]/.test(u)) throw new Error('network') }
+  await open()
+  await later(500); await later(1500)
+  assert.equal(scene.pose, 'failed')
+  assert.equal(scene.state, 'rest')
+  scene.loop.classList.add('on')
+}
+
+test('반복 영상: 재생 도중 깨지면 정지 그림으로 바꾸고, 직접 재생하면 다시 받는다', async () => {
+  await looping()
+  const seen = []
+  scene.o.onChange = (s) => seen.push(s.state)
+  breakLoop()
+  await flush()
+  assert.deepEqual(seen, ['still'])
+  assert.ok(!scene.loop.classList.contains('on'))
+  const n = count('a-day-idle.mp4')
+  await later(60000)
+  assert.equal(count('a-day-idle.mp4'), n) // 스스로 되풀이하지 않는다
+  scene.toggle()
+  assert.equal(scene.state, 'intro')
+  scene.pose = 'failed'
+  scene.settle()
+  await flush()
+  assert.equal(scene.state, 'rest')
+  assert.equal(scene.loop.error, null)
+  assert.equal(count('a-day-idle.mp4'), n + 1)
+})
+
+test('반복 영상: 멈춰 둔 사이에 깨져도 재생 버튼 상태가 맞는다', async () => {
+  await looping()
+  scene.toggle()
+  let last
+  scene.o.onChange = (s) => { last = s }
+  breakLoop()
+  await flush()
+  assert.deepEqual(last, { state: 'still', paused: false })
+})
+
+test('반복 영상: 정지 그림도 받지 못하면 보이던 그림을 남긴다', async () => {
+  await looping()
+  const before = scene.poster.src
+  reply = async () => { throw new Error('network') }
+  breakLoop()
+  await flush()
+  assert.equal(scene.state, 'still')
+  assert.equal(scene.poster.src, before)
+  assert.ok(scene.poster.naturalWidth > 0)
+  assert.ok(!scene.loop.classList.contains('on'))
+})
+
+test('반복 영상: 걷어 낸 영상, 이전 테마 영상, 본편 중의 오류는 화면을 바꾸지 않는다', async () => {
+  await looping()
+  scene.unload(scene.loop)
+  scene.loop.dispatchEvent(new Event('error')) // unload 뒤에는 error 가 비어 있다
+  assert.equal(scene.state, 'rest')
+
+  scene.rest()
+  let go
+  reply = () => new Promise((ok) => { go = ok })
+  scene.setTheme('night')
+  breakLoop() // 새 그림을 기다리는 동안 이전 테마 영상이 깨짐
+  assert.equal(scene.state, 'rest')
+  reply = async () => {}
+  go(); await flush(); go(); await flush()
+  assert.equal(scene.pose, 'ready')
+  assert.ok(scene.poster.src.includes('night'))
+
+  void scene.play(0)
+  scene.prepareLoop()
+  breakLoop()
+  assert.equal(scene.state, 'intro')
+
+  scene.rest()
+  scene.destroy()
+  breakLoop()
+  assert.equal(scene.state, 'rest')
+})
+
+/* ── 링크 공유 정보 ── */
+
+test('index.html: 대표 주소와 공유 정보가 하나씩 있고 그림이 1200x630 이다', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  const site = 'https://wol20670.github.io/'
+  const tag = (re) => { const m = [...html.matchAll(re)]; assert.equal(m.length, 1, String(re)); return m[0][1] }
+  const meta = (k) => tag(new RegExp(`<meta (?:name|property)="${k}" content="([^"]+)"`, 'g'))
+  assert.equal(tag(/<link rel="canonical" href="([^"]+)"/g), site)
+  assert.equal(meta('og:url'), site)
+  assert.equal(meta('og:title'), tag(/<title>([^<]+)</g))
+  assert.equal(meta('og:description'), meta('description'))
+  for (const k of ['og:type', 'og:locale', 'og:image:alt', 'twitter:card', 'twitter:title', 'twitter:description']) meta(k)
+  assert.equal(meta('twitter:image'), meta('og:image'))
+  assert.ok(meta('og:image').startsWith(site))
+  const jpg = readFileSync(new URL(`../public/${meta('og:image').slice(site.length)}`, import.meta.url))
+  const at = [0xc0, 0xc2].map((m) => jpg.indexOf(Buffer.from([0xff, m, 0, 17, 8]))).find((i) => i > 0)
+  assert.deepEqual([jpg.readUInt16BE(at + 7), jpg.readUInt16BE(at + 5)], [+meta('og:image:width'), +meta('og:image:height')])
 })
