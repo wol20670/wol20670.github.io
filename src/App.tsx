@@ -5,12 +5,20 @@ import { Home } from './components/Home'
 import { ProjectPage } from './components/ProjectPage'
 import { ThemeToggle } from './components/parts'
 import { Cat, Out } from './components/icons'
+import { readHash } from './hash'
 import { blogUrl, isBlog } from './room/links'
 
 // 해시 라우팅(#slug): 아티팩트 뷰어와 GitHub Pages 모두에서 새로고침·직접 접근이 동작한다.
 // 프로젝트 slug가 아니면 홈을 그리고 같은 id의 섹션으로 스크롤한다.
-const readHash = () => decodeURIComponent(location.hash.slice(1))
 const github = profile.links[0].url
+
+/** 해시는 라우팅에 쓰므로 바꾸지 않는다. 바꾸면 상세에서 홈으로 나가 버린다 */
+const toMain = (e: React.MouseEvent) => {
+  e.preventDefault()
+  const main = document.getElementById('main')
+  main?.focus()
+  main?.scrollIntoView()
+}
 
 /** 좁은 화면 메뉴. 바깥을 누르거나 Esc, 항목 선택으로 닫힌다 */
 function Menu() {
@@ -65,7 +73,7 @@ export function App() {
 
   return (
     <>
-      <a className="skip" href="#main">본문으로 건너뛰기</a>
+      <a className="skip" href="#main" onClick={toMain}>본문으로 건너뛰기</a>
       <header className={`top${project ? ' top-line' : ''}`}>
         <a className="brand" href="#"><Cat />wol20670</a>
         <nav aria-label="주요 메뉴">

@@ -1,11 +1,15 @@
 /*
  * Room 장면 플레이어.
  *
- * 흐름: 정지 그림 → 본편 1회 → 대기 반복. 두 저장소가 같은 로직을 쓴다(블로그는 assets/js/room-scene.js).
+ * 이 파일이 두 저장소의 단일 원본이다. 블로그의 assets/js/room-scene.js 는 여기서 만들어지므로
+ * 고친 뒤 npm run room:sync 로 맞춘다. 블로그에서 그대로 쓰도록 다른 파일을 import 하지 않는다.
+ *
+ * 흐름: 정지 그림 → 본편 1회 → 대기 반복.
  *   · 홈(A·B) PC  : 대기는 WebP 17장. 시선 이동, 코 클릭 윙크, 이마 드래그, 18초 앞발 동작
  *   · 홈 모바일·상세(C): 대기는 반복 영상. 포인터 동작 없음
  * 영상은 늘 16:9 전체를 자르거나 늘리지 않고 보여 준다. 남는 옆 공간은 CSS가 벽 색과 명암으로 잇는다.
  * 새 그림이 실제로 준비된 뒤에만 위에 올리므로 전환 중에 빈 화면이 보이지 않는다.
+ * 파일을 불러오지 못하면 포즈 → 반복 영상 → 정지 그림, 본편 → 대기 순서로 물러난다.
  */
 
 export type SceneName = 'a' | 'b' | 'c'
@@ -41,6 +45,8 @@ const padOf = (time: number) => {
   return (63 * t) / (312 - 54 * t)
 }
 const QUIET = 18000
+/** 포즈를 불러오는 시도마다 앞에 두는 시간(ms). 실패한 장만 다시 받고, 다 쓰면 반복 영상으로 대기한다 */
+const TRIES = [0, 500, 1500]
 
 const DESKTOP = '(min-width: 768px)'
 const FINE = '(hover: hover) and (pointer: fine)'
@@ -65,8 +71,9 @@ export class RoomScene {
   private ctx: CanvasRenderingContext2D
   private patch = document.createElement('canvas')
   private reduce = matchMedia(REDUCE)
+  /** 17장을 모두 받은 뒤에만 채운다 */
   private poses: HTMLImageElement[] = []
-  private posesReady = false
+  private pose: 'none' | 'loading' | 'ready' | 'failed' = 'none'
   private state: SceneState = 'still'
   private userPaused = false
   private offscreen = false
@@ -110,6 +117,7 @@ export class RoomScene {
 
     const on = { signal: this.ac.signal }
     this.intro.addEventListener('ended', () => this.settle(), on)
+    this.intro.addEventListener('error', () => { if (this.movie()) this.settle() }, on)
     this.frame.addEventListener('pointerdown', this.down, on)
     this.frame.addEventListener('pointermove', this.move, on)
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) this.frame.addEventListener(t, this.up, on)
@@ -134,7 +142,12 @@ export class RoomScene {
   }
 
   toggle() {
-    if (this.state === 'still') { this.userPaused = false; void this.play(0); return }
+    if (this.state === 'still') {
+      this.userPaused = false
+      if (this.pose === 'failed') this.pose = 'none' // 직접 다시 재생하면 포즈도 한 번 더 시도한다
+      void this.play(0)
+      return
+    }
     this.userPaused = !this.userPaused
     this.sync()
     this.emit()
@@ -166,8 +179,8 @@ export class RoomScene {
     const c = (navigator as { connection?: { saveData?: boolean } }).connection
     return !this.reduce.matches && !c?.saveData
   }
-  /** PC 홈에서만 그림 17장으로 대기한다 */
-  private posed() { return this.o.scene !== 'c' && matchMedia(DESKTOP).matches && matchMedia(FINE).matches }
+  /** PC 홈에서만 그림 17장으로 대기한다. 그림을 받지 못했으면 모바일처럼 반복 영상을 쓴다 */
+  private posed() { return this.pose !== 'failed' && this.o.scene !== 'c' && matchMedia(DESKTOP).matches && matchMedia(FINE).matches }
   private movie() { return this.state === 'intro' || this.state === 'tap' }
 
   private unload(v: HTMLVideoElement) {
@@ -180,18 +193,21 @@ export class RoomScene {
     const id = ++this.token
     const img = new Image()
     img.src = intro ? this.url('intro.webp') : this.idlePoster()
-    try { await img.decode() } catch { /* 그림이 없어도 본문은 그대로 쓸 수 있다 */ }
+    const ok = await img.decode().then(() => true, () => false)
     if (id !== this.token) return
-    this.poster.src = img.src
-    try { await this.poster.decode() } catch { /* 위와 같다 */ }
-    if (id !== this.token) return
+    // 받지 못했으면 보이던 그림을 그대로 두고, 처음이라 보이던 그림이 없으면 한 번 더 받아 본다
+    if (ok || !this.poster.naturalWidth) {
+      this.poster.src = img.src
+      await this.poster.decode().catch(() => { /* 그림이 없어도 영상과 본문은 그대로 쓸 수 있다 */ })
+      if (id !== this.token) return
+    }
     // 새 그림이 준비됐으니 이전 테마의 영상과 포즈를 걷어 낸다
     this.canvas.classList.remove('on')
     this.stopPad()
     this.unload(this.intro)
     this.unload(this.loop)
     this.poses = []
-    this.posesReady = false
+    this.pose = 'none'
     this.root.dataset.ready = ''
     this.pad(intro ? 0 : Infinity)
     if (intro) await this.play(0)
@@ -199,15 +215,48 @@ export class RoomScene {
     else this.still()
   }
 
+  /** 이전 테마의 요청이 늦게 끝나도 token 이 달라 지금 상태를 건드리지 않는다 */
   private async loadPoses() {
-    if (this.poses.length) return
+    if (this.pose !== 'none') return
     const id = this.token
-    const list = Array.from({ length: POSES }, (_, i) => { const m = new Image(); m.src = this.url(`${i}.webp`); return m })
+    this.pose = 'loading'
+    const list: HTMLImageElement[] = []
+    let left = Array.from({ length: POSES }, (_, i) => i)
+    for (const wait of TRIES) {
+      if (wait) await new Promise((ok) => setTimeout(ok, wait))
+      if (id !== this.token) return
+      const failed = await Promise.all(left.map(async (i) => {
+        const m = new Image()
+        m.src = this.url(`${i}.webp`)
+        try { await m.decode(); list[i] = m; return false } catch { return true }
+      }))
+      if (id !== this.token) return
+      left = left.filter((_, k) => failed[k])
+      // 다 받았거나, 보여 줄 그림이 하나도 없으면 기다리지 않는다
+      if (!left.length || !this.visible()) break
+    }
+    if (left.length) {
+      this.pose = 'failed'
+      if (this.state === 'rest') this.rest()
+      else if (this.movie()) this.prepareLoop()
+      return
+    }
     this.poses = list
-    try { await Promise.all(list.map((m) => m.decode())) } catch { return }
-    if (id !== this.token) return
-    this.posesReady = true
-    if (this.state === 'rest') this.showPose()
+    this.pose = 'ready'
+    if (this.state === 'rest' && this.posed()) this.showPose()
+  }
+
+  /** 화면에 그림이나 영상이 하나라도 보이는지 */
+  private visible() { return this.poster.naturalWidth > 0 || this.frame.querySelector('.on') !== null }
+
+  /** 재생이 막히면(자동재생 차단 등) 정지 그림으로 둔다. 본편 파일을 받지 못한 경우는 error 이벤트가 대기로 넘긴다 */
+  private start(v: HTMLVideoElement) {
+    const id = this.token
+    v.play().catch((e: Error) => {
+      if (id !== this.token || e.name === 'AbortError') return
+      if (v === this.intro && (v.error || !this.movie())) return
+      this.still()
+    })
   }
 
   /** 첫 프레임이 실제로 그려진 뒤에 영상을 위로 올린다 */
@@ -248,16 +297,17 @@ export class RoomScene {
     // 대기 그림이 준비된 뒤에 영상을 내려야 처음 장면이 잠깐 비치지 않는다
     const img = new Image()
     img.src = this.idlePoster()
-    const swap = () => {
+    const swap = (ok: boolean) => {
       if (id !== this.token || this.state !== 'still') return
-      this.poster.src = img.src
+      if (ok) this.poster.src = img.src
+      else if (this.frame.querySelector('.on')) return // 그림을 받지 못했으면 멈춘 영상을 그대로 둔다
       this.canvas.classList.remove('on')
       this.intro.classList.remove('on')
       this.loop.classList.remove('on')
       delete this.root.dataset.live
       this.pad(Infinity)
     }
-    img.decode().then(swap, swap)
+    img.decode().then(() => swap(true), () => swap(false))
     this.sync()
   }
 
@@ -267,7 +317,7 @@ export class RoomScene {
     const tap = at > 0
     this.resetPointer()
     this.set(tap ? 'tap' : 'intro')
-    if (!this.intro.src) { this.intro.src = this.url('intro.mp4'); this.intro.preload = 'auto' }
+    if (!this.intro.src || this.intro.error) { this.intro.src = this.url('intro.mp4'); this.intro.preload = 'auto' }
     if (this.intro.readyState < 1) {
       await new Promise<void>((ok) => {
         this.intro.addEventListener('loadedmetadata', () => ok(), { once: true, signal: this.ac.signal })
@@ -277,13 +327,8 @@ export class RoomScene {
     }
     this.intro.currentTime = at
     if (this.blocked()) { this.sync(); this.reveal(this.intro, () => this.onIntroShown()); return }
-    try {
-      const started = this.intro.play()
-      this.reveal(this.intro, () => this.onIntroShown())
-      await started
-    } catch (e) {
-      if (id === this.token && this.movie() && (e as Error).name !== 'AbortError') this.still()
-    }
+    this.start(this.intro)
+    this.reveal(this.intro, () => this.onIntroShown())
   }
 
   private onIntroShown() {
@@ -295,7 +340,7 @@ export class RoomScene {
   }
 
   private prepareLoop() {
-    if (this.loop.src) return
+    if (this.loop.src && !this.loop.error) return
     this.loop.src = this.url('idle.mp4')
     this.loop.preload = 'auto'
     this.loop.load()
@@ -309,14 +354,13 @@ export class RoomScene {
     this.next = this.last + 3100
     if (this.posed()) {
       this.unload(this.loop)
-      if (this.posesReady) this.showPose()
+      if (this.pose === 'ready') this.showPose()
       else void this.loadPoses()
     } else {
       this.canvas.classList.remove('on')
       this.prepareLoop()
       this.loop.currentTime = 0
-      const id = this.token
-      this.loop.play().catch((e: Error) => { if (id === this.token && e.name !== 'AbortError') this.still() })
+      this.start(this.loop)
       this.reveal(this.loop, () => {
         if (this.state !== 'rest') return
         this.stopPad()
@@ -363,14 +407,13 @@ export class RoomScene {
       this.last += dt
       this.purr += dt
     }
-    const fail = (e: Error) => { if (e.name !== 'AbortError') this.still() }
     if (this.movie()) {
-      if (this.intro.paused && !this.intro.ended && this.intro.readyState > 0) this.intro.play().catch(fail)
+      if (this.intro.paused && !this.intro.ended && this.intro.readyState > 0) this.start(this.intro)
       return
     }
     if (this.state === 'still') return
-    if (!this.posed()) { if (this.loop.paused && this.loop.src) this.loop.play().catch(fail); return }
-    if (!this.raf && this.posesReady) this.raf = requestAnimationFrame(this.tick)
+    if (!this.posed()) { if (this.loop.paused && this.loop.src) this.start(this.loop); return }
+    if (!this.raf && this.pose === 'ready') this.raf = requestAnimationFrame(this.tick)
   }
 
   /* ── PC 대기 동작 ── */
@@ -406,13 +449,13 @@ export class RoomScene {
 
   private tick = (t: number) => {
     this.raf = 0
-    if (this.blocked() || this.movie() || this.state === 'still' || !this.posesReady || !this.posed()) return
+    if (this.blocked() || this.movie() || this.state === 'still' || this.pose !== 'ready' || !this.posed()) return
     this.raf = requestAnimationFrame(this.tick)
     let age = t - this.stamp
     const quiet = t - this.last
     const calm = this.reduce.matches
     if (!calm && this.state === 'rest' && !this.drag) {
-      if (quiet > QUIET) { void this.play(TAP_FRAME[this.o.scene as 'a' | 'b'] / FPS); return }
+      if (quiet > QUIET && !this.intro.error) { void this.play(TAP_FRAME[this.o.scene as 'a' | 'b'] / FPS); return }
       if (t > this.next && quiet > 1200) { this.set('idle'); age = 0 }
     }
     if (this.state === 'idle' && this.look && quiet < 100) { this.set('rest'); this.next = t + 3200 }
@@ -442,7 +485,7 @@ export class RoomScene {
   private onHead = ([x, y]: [number, number]) => ((x - 849) / 245) ** 2 + ((y - 112) / 122) ** 2 < 1
   private onNose = ([x, y]: [number, number]) => Math.hypot(x - 927, y - 354) < 56
   private enabled(e: PointerEvent) {
-    return e.pointerType === 'mouse' && this.posed() && this.posesReady && !this.blocked() && !this.movie() && this.state !== 'still'
+    return e.pointerType === 'mouse' && this.posed() && this.pose === 'ready' && !this.blocked() && !this.movie() && this.state !== 'still'
   }
   private resetPointer() {
     this.drag = this.look = null
