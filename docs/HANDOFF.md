@@ -11,7 +11,7 @@
 | `my-blog` | wol20670/my-blog (Jekyll + Chirpy 7.6.0, baseurl `/my-blog`) | https://wol20670.github.io/my-blog/ |
 | `wol20670` | wol20670/wol20670 (프로필 README, `main`만 사용) | https://github.com/wol20670 |
 
-- 포트폴리오와 블로그는 `feature/room-redesign`에서 작업하고 `main`에 반영했다. **`main`에 푸시하면 바로 운영 배포된다.**
+- 세 저장소 모두 `main`만 쓴다. 리디자인 작업 브랜치는 병합한 뒤 지웠다(2026-12-30). **`main`에 푸시하면 바로 운영 배포된다.**
 - 리디자인 전 `main`: Portfolio `f0d59aa`, my-blog `98a632a`. 되돌릴 때 기준으로 쓴다.
 - 큰 구조와 애니메이션은 확정됐다. 지금은 세부를 다듬는 단계다.
 
@@ -63,9 +63,9 @@ C:\project\me\
 
 ```powershell
 cd C:\project\me\Portfolio
-git fetch; git switch feature/room-redesign; git pull; npm ci
+git switch main; git pull --prune; npm ci
 cd ..\my-blog
-git fetch; git switch feature/room-redesign; git pull; bundle install
+git switch main; git pull --prune; bundle install
 cd ..
 git clone https://github.com/wol20670/wol20670.git
 ```
