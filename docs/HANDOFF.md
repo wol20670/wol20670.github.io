@@ -21,6 +21,7 @@
 
 ### 끝난 일
 - 태그 페이지에 태그 20개의 그림을 넣었다(2026-12-30, my-blog `68e1c1e`). 규칙은 6장의 블로그 항목에 있다.
+- 블로그 홈의 Latest Posts를 2열 계단형으로 바꿨다(2026-12-30, my-blog `ad25219`). 글 목록은 이제 `Room-Handoff`의 `Home.png`가 아니라 6장의 설명을 기준으로 한다.
 
 ### 알려진 문제
 - 상세 바닥 선이 시바견 왼쪽에서 살짝 꺾여 보임(원본 영상 문제, 재렌더링 필요)
@@ -91,6 +92,15 @@ bundle exec jekyll serve --baseurl /my-blog --config _config.yml,_config.local.y
 
 - 블로그 개발 서버는 출력 폴더를 분리한다. `_site`를 운영 빌드와 함께 쓰면 링크 검사가 실패한다.
 - `_config.yml`이나 `_plugins`를 바꾸면 블로그 서버를 다시 켠다.
+- Ruby를 설치하지 않았다면 Docker로 운영 빌드와 링크 검사를 할 수 있다. 저장소는 읽기 전용으로 연결하고 결과는 임시 폴더에 나온다. PowerShell에서 `my-blog` 폴더에 들어가 실행한다.
+
+  ```powershell
+  docker run --rm -v "${PWD}:/src:ro" -v "$env:TEMP\room-blog:/out" alpine:3.23 sh -c "apk add -q ruby ruby-dev ruby-bundler build-base git curl-dev libffi-dev linux-headers && cp -r /src /blog && cd /blog && git config --global --add safe.directory '*' && bundle install --quiet && JEKYLL_ENV=production bundle exec jekyll build -d _site/my-blog && bundle exec htmlproofer _site --disable-external && cp -r _site/my-blog /out/"
+  ```
+
+  - 처음에 약 100MB를 받는다. `I/O error`나 `DNS` 오류로 멈추면 네트워크가 끊긴 것이니 다시 실행한다.
+  - 알파인은 3.23을 쓴다. 3.25는 Ruby가 4.0이라 테마가 설치되지 않는다.
+  - Docker Desktop을 켜면 자동 재시작으로 설정된 다른 프로젝트의 컨테이너도 함께 켜진다.
 - 로컬에서는 포트가 달라 테마 선택이 두 사이트 사이에 이어지지 않는다(정상).
 
 ## 6. 구조
@@ -130,6 +140,11 @@ bundle exec jekyll serve --baseurl /my-blog --config _config.yml,_config.local.y
   - 로고를 쓰는 태그는 git, java, javascript, typescript, react, spring, html-css(HTML5), sql(MySQL), jpa(Hibernate)이다. git, javascript, spring, html-css, jpa는 Devicon v2.16.0, 나머지는 포트폴리오의 `public/room/logo-*`에서 가져왔다.
   - 밤에는 sql과 java 로고를 CSS로 밝힌다. 값은 포트폴리오의 `.sum-stack`과 같다.
   - 본문의 `<img>`에는 Chirpy가 확대 보기 링크를 붙이므로 배경 그림으로 넣는다.
+- 홈 글 목록(Latest Posts)은 2열 계단형이고 폭은 최대 1080px이다. 홀수 글이 왼쪽, 짝수 글이 오른쪽이다.
+  - 1200px 이상은 열 간격 72px에 오른쪽을 56px 내리고, 900~1199px은 42px에 40px, 899px 이하는 1열이다. 값은 `.posts`의 `--col-gap`, `--step`, `--gutter`로 바꾼다.
+  - 계단 간격은 `li`의 `top`으로, 등장과 마우스 효과는 안쪽 요소의 `translate`, `transform`으로 준다. 섞으면 서로 덮어쓴다.
+  - 처음 보이는 글은 CSS(`posts-in`)가, 아래쪽 글은 `room.js`가 화면에 들어올 때 한 번만 띄운다.
+  - 글 오른쪽 위 그림은 **첫 태그**의 그림이다. 첫 태그가 `spring`이면 다음 태그를 쓰고, 그림 파일이 없으면 비운다. 같은 그림이 이어져도 그대로 두기로 했다(사용자 결정).
 - 없앤 태그의 주소는 `_data/tag_aliases.yml`과 `_plugins/tag-aliases.rb`가 합쳐진 태그로 넘긴다.
 
 ## 7. 태그 그림 요청문
