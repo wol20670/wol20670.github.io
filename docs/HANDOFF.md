@@ -17,13 +17,13 @@
 
 ## 2. 다음에 할 일
 
-1. **태그 그림 넣기.** GPT에서 받은 그림 11개를 태그 페이지에 배치한다(7장 참고).
-   - 그림은 상위 폴더의 `Tag-Art`에 `architecture.png`처럼 태그 이름으로 둔다.
-   - git, java, javascript, typescript, react, spring, html-css(HTML5), sql(MySQL), jpa(Hibernate) 9개는 공식 로고를 쓴다. 일부는 `Portfolio/public/room/logo-*`에 있다.
-   - 태그 페이지는 `my-blog/_layouts/tags.html`. 낮·밤 배경 모두에서 보이는지 확인한다.
-2. 화면별로 사용자가 캡처를 보내면 그 부분을 다듬는다.
+1. 화면별로 사용자가 캡처를 보내면 그 부분을 다듬는다.
+
+### 끝난 일
+- 태그 페이지에 태그 20개의 그림을 넣었다(2026-12-30, my-blog `68e1c1e`). 규칙은 6장의 블로그 항목에 있다.
 
 ### 알려진 문제
+- 블로그는 화면 폭 320px에서 상단 메뉴가 오른쪽으로 34px 넘침(360px부터는 정상)
 - 상세 바닥 선이 시바견 왼쪽에서 살짝 꺾여 보임(원본 영상 문제, 재렌더링 필요)
 - 32:9 라이트에서 그라데이션에 옅은 세로 띠가 보일 수 있음
 - 고양이 대기 그림(`a-*-0.webp`)의 왼쪽 귀 끝에 세로로 잘린 자국이 있음. 포트폴리오 홈과 프로필 배너에 똑같이 보임(원본 그림 문제)
@@ -53,7 +53,7 @@ C:\project\me\
   Room-Handoff\           직접 옮김. 디자인 원본(Screens = 시안 36장, Motion, Mouse, Artwork)
   Room-Claude-Start.md    직접 옮김. 처음 작업 지시서
   room-check\             직접 옮김. 검사 도구와 프로필 그림 도구(node_modules 제외)
-  Tag-Art\                직접 옮김. GPT에서 받은 태그 그림
+  Tag-Art\                직접 옮김. GPT에서 받은 태그 그림 원본 11개. 그림을 다시 만들 때만 필요
 ```
 
 필요한 것: Node.js 24, Ruby 3.4(DevKit 포함), Chrome.
@@ -126,9 +126,16 @@ bundle exec jekyll serve --baseurl /my-blog --config _config.yml,_config.local.y
 - 태그는 20개다. 새 글에는 이 안에서 1~3개를 고른다.
   - java, javascript, typescript, react, html-css, spring, spring-mvc, jpa, sql, transaction
   - concurrency, asynchronous, performance, exception, security, architecture, observability, deploy, test, git
+- 태그 그림은 `assets/room/tag-<태그 이름>.webp`이고 `_layouts/tags.html`이 이름으로 찾는다. 파일이 없으면 그림 자리가 비므로 **태그를 새로 만들면 그림도 함께 넣는다.**
+  - 240x240 투명 WebP. 직접 만든 그림은 거의 꽉 채우고(1024px 원본의 가운데 840px), 공식 로고는 가운데 180px 안에 넣는다.
+  - 로고를 쓰는 태그는 git, java, javascript, typescript, react, spring, html-css(HTML5), sql(MySQL), jpa(Hibernate)이다. git, javascript, spring, html-css, jpa는 Devicon v2.16.0, 나머지는 포트폴리오의 `public/room/logo-*`에서 가져왔다.
+  - 밤에는 sql과 java 로고를 CSS로 밝힌다. 값은 포트폴리오의 `.sum-stack`과 같다.
+  - 본문의 `<img>`에는 Chirpy가 확대 보기 링크를 붙이므로 배경 그림으로 넣는다.
 - 없앤 태그의 주소는 `_data/tag_aliases.yml`과 `_plugins/tag-aliases.rb`가 합쳐진 태그로 넘긴다.
 
 ## 7. 태그 그림 요청문
+
+그림 11개는 이미 만들어 넣었다. 아래는 처음 요청문이고, 1번의 "나무 블록으로 쌓은 작은 집"은 장난감처럼 나와서 기둥이 있는 건축 모형으로, 9번의 나무 이정표는 금속 이정표로 바꿨다. 새 그림을 만들 때는 `Tag-Art`의 완성된 그림을 함께 첨부해 화풍을 맞춘다.
 
 `Room-Handoff\Artwork\GRAVIT-and-FDS.png`를 함께 첨부한다.
 
