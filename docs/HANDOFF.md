@@ -18,13 +18,13 @@
 ## 2. 다음에 할 일
 
 1. 화면별로 사용자가 캡처를 보내면 그 부분을 다듬는다.
-2. GitHub 프로필 README의 버튼과 프로젝트 목록 그림은 아직 예전 갈색이다. 맞추려면 `room-check\tools\buttons.cjs`와 `room-check\preview\rows.cjs`의 색을 바꿔 다시 만든다(9장).
 
 ### 끝난 일
 - 태그 페이지에 태그 20개의 그림을 넣었다(2026-12-30, my-blog `68e1c1e`). 규칙은 6장의 블로그 항목에 있다.
 - 블로그 홈의 Latest Posts를 2열 계단형으로 바꿨다(2026-12-30, my-blog `ad25219`). 글 목록은 이제 `Room-Handoff`의 `Home.png`가 아니라 6장의 설명을 기준으로 한다.
 - 홈 대표 아이콘의 중복을 줄이고(이웃 중복 45번 → 20번) 크기를 통일했다(2026-12-30, my-blog `b9c2cdd`).
 - 두 사이트의 색과 글꼴을 Midnight Developer 테마로 바꿨다(2026-12-30, my-blog `e5cea48`). 값과 규칙은 6장의 "색과 글꼴"에 있다. 바꾸기 전은 my-blog `b9c2cdd`, Portfolio `6df65dc`이다.
+- GitHub 프로필의 배너, 버튼, 프로젝트 목록도 같은 테마로 다시 만들었다(2026-12-30, wol20670 `85dadc1`).
 
 ### 알려진 문제
 - 상세 바닥 선이 시바견 왼쪽에서 살짝 꺾여 보임(원본 영상 문제, 재렌더링 필요)
@@ -256,6 +256,10 @@ node serve.cjs              # 별도 터미널. 두 빌드를 4173 포트에서 
 | `preview\rows.cjs` | 움직이는 프로젝트 줄. `preview\assets\row-*`를 `wol20670\assets`로 복사해 쓴다 |
 
 `buttons.cjs`는 README에서 쓰지 않는 `btn-code-*`, `btn-private-*`도 만드니 커밋에서 뺀다.
+
+- 도구의 색은 6장의 "색과 글꼴"과 같은 값이고 글꼴은 Pretendard이다. 기술 배지는 브랜드 색을 쓴다.
+- 배너는 GitHub에서 절반 크기로 보여서 `banner.cjs`가 작은 글자 두 곳만 키운다.
+- `room-check`는 git에 없다. **2026-12-30에 노트북에서 도구를 고쳤으니 다른 컴퓨터에는 그 폴더를 복사해서 쓴다.** 예전 도구로 만들면 갈색으로 돌아간다.
 
 ### GitHub README의 제약
 
