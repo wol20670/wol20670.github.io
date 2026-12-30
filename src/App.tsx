@@ -65,7 +65,7 @@ export function App() {
       scrollTo(0, 0)
       document.title = `${project.name} · ${profile.name}`
     } else {
-      document.title = `${profile.name} · 포트폴리오`
+      document.title = `${profile.name} · 백엔드 개발자 포트폴리오`
       if (hash) document.getElementById(hash)?.scrollIntoView()
       else scrollTo(0, 0)
     }
