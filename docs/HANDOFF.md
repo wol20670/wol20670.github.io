@@ -25,13 +25,16 @@
 - 홈 대표 아이콘의 중복을 줄이고(이웃 중복 45번 → 20번) 크기를 통일했다(2026-12-30, my-blog `b9c2cdd`).
 - 두 사이트의 색과 글꼴을 Midnight Developer 테마로 바꿨다(2026-12-30, my-blog `e5cea48`). 값과 규칙은 6장의 "색과 글꼴"에 있다. 바꾸기 전은 my-blog `b9c2cdd`, Portfolio `6df65dc`이다.
 - GitHub 프로필의 배너, 버튼, 프로젝트 목록도 같은 테마로 다시 만들었다(2026-12-30, wol20670 `85dadc1`).
+- 안정성 개선(2026-12-30): 장면 파일을 받지 못했을 때의 대체 동작, 잘못된 해시 처리, 검색 결과 발췌와 키보드 동작, 읽기 진행률 기준, 장면 소스 동기화 명령. 규칙은 6장, 검사 명령은 8장에 있다.
 
 ### 알려진 문제
 - 상세 바닥 선이 시바견 왼쪽에서 살짝 꺾여 보임(원본 영상 문제, 재렌더링 필요)
 - 32:9 라이트에서 그라데이션에 옅은 세로 띠가 보일 수 있음
 - 고양이 대기 그림(`a-*-0.webp`)의 왼쪽 귀 끝에 세로로 잘린 자국이 있음. 포트폴리오 홈과 프로필 배너에 똑같이 보임(원본 그림 문제)
 - 프로젝트 목록의 작은 그림 5종은 시안에서 오려 낸 것이라 고해상도에서 흐릴 수 있음
-- Safari, Firefox, 실제 휴대폰은 미검증
+- 실제 Safari와 실제 휴대폰은 미검증. Firefox와 WebKit은 Playwright 엔진으로만 확인했다(2026-12-30)
+- 브라우저가 사이트 저장소를 막으면 블로그의 검색, 메뉴, 테마 버튼이 멈춘다. Chirpy의 `theme.min.js`가 `localStorage`를 확인 없이 읽기 때문이다. 글은 읽을 수 있다
+- 검색 색인(약 270KB, gzip)을 검색하지 않아도 페이지를 열 때 받는다
 
 ## 3. 지켜야 할 것
 
@@ -131,6 +134,11 @@ bundle exec jekyll serve --baseurl /my-blog --config _config.yml,_config.local.y
 ### 장면과 공통
 - 포트폴리오 홈 = A, 블로그 홈 = B(좌우 반대), 프로젝트 상세 = C.
 - PC 대기는 WebP 포즈 17장, 모바일과 C는 반복 영상.
+- 장면 파일을 받지 못하면 다음 순서로 물러난다. 어느 경우에도 본문과 메뉴는 그대로 쓸 수 있다.
+  - 포즈: 실패한 장만 0.5초, 1.5초 뒤에 다시 받는다(한 장에 최대 3번). 그래도 안 되면 반복 영상으로 대기하고, 반복 영상도 안 되면 정지 그림으로 멈춘다.
+  - 본편: 바로 대기로 넘어간다. 18초 앞발 동작은 본편 영상을 쓰므로 함께 쉰다.
+  - 테마를 바꿀 때 새 그림을 받지 못하면 이전 그림을 그대로 둔다.
+  - 스스로 다시 시도하는 것은 여기까지다. 테마를 바꾸거나 멈춘 장면을 직접 재생하면 처음부터 다시 받는다.
 - 본편은 상대 사이트에서 건너왔을 때와 탭에서 처음 열었을 때만 재생한다. 새로고침하면 대기부터. C는 상세에 들어갈 때마다 재생한다.
 - Hero는 16:9 영상을 한쪽에 붙이고 남는 벽을 선형 그라데이션 하나로 잇는다(`.scene-shade`의 far, near 색). 그림의 벽과 색이 달라서 경계는 S자로 옅어지게 하고, 폭은 `--soft`(홈 0.125)로 정한다. 블로그는 방향이 반대다.
 - C 영상 왼쪽 24%에는 원본부터 늘어난 벽이 있어 `--bleed` 값으로 덮는다.
@@ -139,7 +147,14 @@ bundle exec jekyll serve --baseurl /my-blog --config _config.yml,_config.local.y
 
 ### 포트폴리오
 - `src/styles.css`: 전체 스타일. 맨 위에 낮·밤 색 토큰.
-- `src/room/scene.ts`: 장면 플레이어. 블로그의 `assets/js/room-scene.js`와 같은 내용이라 한쪽을 고치면 다른 쪽도 맞춘다.
+- `src/room/scene.ts`: 장면 플레이어. **두 사이트의 단일 원본이다.** 블로그의 `assets/js/room-scene.js`는 여기서 만들어지므로 직접 고치지 않는다.
+  1. `scene.ts`를 고치고 `npm test`로 확인한다. 블로그에서 단독으로 쓰므로 다른 파일을 import 하지 않는다.
+  2. `npm run room:sync`로 블로그 파일을 새로 쓴다. 블로그 폴더가 옆에 없으면 `npm run room:sync -- <폴더>`로 알려 준다.
+  3. 두 저장소를 각각 확인하고 커밋한다. 맞는지만 볼 때는 `npm run room:check`를 쓴다.
+  - 블로그 파일을 직접 고친 채 커밋하지 않았으면 덮어쓰지 않고 멈춘다. 버려도 되면 `--force`를 붙인다.
+  - TypeScript 버전을 올리면 출력 모양이 달라져 `room:check`가 실패할 수 있다. 이때도 `room:sync`로 맞춘다.
+  - 일반 빌드와 배포는 상대 저장소가 없어도 된다. 두 저장소가 실제로 같은지는 로컬의 `room:check`로만 확인한다.
+- `src/hash.ts`: 주소의 해시를 읽는다. `#100%`처럼 해석할 수 없는 값은 홈으로 처리한다. 해시는 라우팅에 쓰므로 페이지 안에서 이동하는 링크는 해시를 바꾸지 않게 한다(`App.tsx`의 `toMain`, `ProjectPage.tsx`의 `jump`).
 - `src/room/`: arrival(본편 재생 조건), theme, links.
 - `src/components/`: Home, ProjectPage, RoomScene, parts, icons.
 - `src/data/room.ts`: 상세 첫 화면 요약과 기술 로고 연결. 값은 `projects/*.ts`와 같아야 한다. 새 기술을 넣으면 `logos`에도 추가한다.
@@ -148,7 +163,15 @@ bundle exec jekyll serve --baseurl /my-blog --config _config.yml,_config.local.y
 
 ### 블로그
 - `assets/css/jekyll-theme-chirpy.scss`: 전체 스타일. 위쪽 front matter와 `@use`는 지우면 안 된다.
-- `assets/js/room.js`: 테마, 메뉴, 목차, 홈 장면, 다이어그램 크기.
+- `assets/js/room.js`: 테마, 메뉴, 목차, 홈 장면, 다이어그램 크기. 장면 플레이어는 홈에서만 받는다(`metadata-hook.html`의 `modulepreload`와 짝이다).
+- `assets/js/progress.js`: 읽기 진행률. `.content`의 첫머리가 상단 메뉴 바로 아래에 오면 0%, 끝이 화면 아래에 닿으면 100%이다. 관련 글과 푸터는 세지 않고, 한 화면에 다 보이는 짧은 글은 100%이다.
+- `assets/js/search.js`: 검색 결과 모양, 발췌, 검색창 키보드 동작. 찾는 일은 Simple-Jekyll-Search가 그대로 맡는다.
+  - 발췌는 약 200자이고 검색어 24자 앞에서 시작한다. 여러 단어는 이어서 나온 곳, 없으면 가장 많이 모인 곳을 고른다. 제목이나 태그에서만 찾은 글은 본문 앞부분을 보여 준다.
+  - 라이브러리가 결과를 `innerHTML`로 넣으므로 `fill()`에서 모든 값을 이스케이프한다. 새 항목을 넣을 때도 지킨다.
+  - 링크는 제목에만 있고 `::after`로 결과 전체를 누를 수 있게 넓혔다.
+  - Esc는 검색어를 지우고, 비어 있으면 검색을 닫는다. 닫으면 검색 버튼으로 포커스가 돌아간다.
+- `assets/js/data/search.json`: 테마의 검색 색인을 덮어쓴 것이다. 글 전체를 담는 것은 같고, `&lt;` 같은 표기를 글자로 되돌려 `List<String>`도 찾을 수 있다. 다이어그램 원문은 `⟦ ⟧`로 감싸 찾을 수는 있지만 발췌에는 나오지 않는다. 글에는 이 괄호를 쓰지 않는다.
+- Chirpy를 올릴 때는 덮어쓴 파일(`search-loader.html`, `search-results.html`, `search.json` 등)이 새 버전과 맞는지 확인한다.
 - HTML은 한 줄로 압축되므로 인라인 스크립트에 `//` 주석을 쓰지 않는다.
 - `--pad`는 페이지 여백 변수라 다른 용도로 쓰지 않는다.
 - Chirpy 스크립트가 `#sidebar`, `#sidebar-trigger`, `#mask`, `#topbar-title`, `#search-*`와 `#main-wrapper > .container > .row` 구조를 찾으므로 유지한다.
@@ -211,6 +234,13 @@ bundle exec jekyll serve --baseurl /my-blog --config _config.yml,_config.local.y
 ## 8. 검증
 
 수정한 뒤에는 낮·밤, PC·모바일을 실제 브라우저 스크린샷으로 확인한다.
+
+설치할 것 없이 Node만으로 도는 작은 테스트가 저장소마다 있고, 배포할 때도 빌드 전에 실행된다. 실패하면 배포되지 않는다.
+
+```powershell
+cd C:\project\me\Portfolio; npm test; npm run room:check     # 해시, 포즈 재시도, 테마 전환 경쟁, 동기화
+cd ..\my-blog; node --test tools/test/blog.test.mjs          # 발췌, 이스케이프, 진행률, room-scene.js 를 직접 고쳤는지
+```
 
 ```powershell
 cd C:\project\me\Portfolio; npm run build
